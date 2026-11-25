@@ -1,0 +1,12 @@
+{
+  "name": "music-tuner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Chrome extension: pitch, speed, karaoke and DJ tools for YouTube music videos",
+  "scripts": {
+    "test": "node --test dev/tests/*.test.mjs",
+    "icons": "node dev/make-icons.mjs",
+    "media": "node dev/make-test-tracks.mjs"
+  }
+}

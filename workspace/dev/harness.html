@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Music Tuner – test harness</title>
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; background: #0b0c10; color: #dfe1ea; margin: 0; padding: 24px; }
+  main { max-width: 640px; }
+  video { width: 100%; height: 80px; background: #000; border-radius: 8px; }
+  select, button { font: inherit; padding: 4px 10px; }
+  pre { background: #15161d; padding: 12px; border-radius: 8px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Music Tuner harness</h1>
+  <p>Runs the extension's content scripts against a local media file, without YouTube or <code>chrome.*</code>.
+     Serve the <code>workspace/</code> folder and open <code>/dev/harness.html</code>.</p>
+  <p>
+    <label>Track
+      <select id="track">
+        <option value="/dev/media/test-track.wav">test-track.wav (120 BPM, center vocal)</option>
+        <option value="/dev/media/tone-440.wav">tone-440.wav (440 Hz)</option>
+      </select>
+    </label>
+    <button id="measure">Measure output</button>
+  </p>
+  <video id="v" controls loop src="/dev/media/test-track.wav"></video>
+  <pre id="out">Press play, open the panel controls, then Measure.</pre>
+</main>
+<script>
+  window.MT_ASSET_BASE = '/extension/';
+  localStorage.removeItem('musicTuner.settings.v1'); // start clean each load
+</script>
+<script src="/extension/content/core.js"></script>
+<script src="/extension/content/effects.js"></script>
+<script src="/extension/content/audio-engine.js"></script>
+<script src="/extension/content/bpm.js"></script>
+<script src="/extension/content/drums.js"></script>
+<script src="/extension/content/pads.js"></script>
+<script src="/extension/content/loops.js"></script>
+<script src="/extension/content/presets.js"></script>
+<script src="/extension/content/panel-styles.js"></script>
+<script src="/extension/content/panel.js"></script>
+<script src="/extension/content/main.js"></script>
+<script>
+  const MT = window.MusicTuner;
+  const v = document.getElementById('v');
+  document.getElementById('track').addEventListener('change', (e) => { v.src = e.target.value; v.play(); });
+  setTimeout(() => MT.panel.show(), 300);
+
+  // Measurement helpers (used by automated checks too).
+  let an = null;
+  function analyser() {
+    if (!an && MT.engine.ready) {
+      an = MT.engine.ctx.createAnalyser();
+      an.fftSize = 32768;
+      an.smoothingTimeConstant = 0;
+      MT.engine.limiter.connect(an);
+    }
+    return an;
+  }
+  window.mtMeasure = () => {
+    const a = analyser();
+    if (!a) return { error: 'engine not started' };
+    const sr = MT.engine.ctx.sampleRate;
+    const bins = new Float32Array(a.frequencyBinCount);
+    a.getFloatFrequencyData(bins);
+    const binHz = sr / a.fftSize;
+    let best = 0;
+    for (let i = 5; i < bins.length; i++) if (bins[i] > bins[best]) best = i;
+    const at = (f) => {
+      const k = Math.round(f / binHz);
+      return Math.max(bins[k - 2], bins[k - 1], bins[k], bins[k + 1], bins[k + 2]);
+    };
+    const td = new Float32Array(a.fftSize);
+    a.getFloatTimeDomainData(td);
+    const rms = Math.sqrt(td.reduce((s, x) => s + x * x, 0) / td.length);
+    return {
+      sampleRate: sr,
+      peakHz: +(best * binHz).toFixed(1),
+      rmsDb: +(20 * Math.log10(rms + 1e-9)).toFixed(1),
+      dB: Object.fromEntries([55, 330, 440, 494, 523, 587, 784, 880].map((f) => [f, +at(f).toFixed(1)])),
+      rate: v.playbackRate, preservesPitch: v.preservesPitch, ctxState: MT.engine.ctx.state,
+      workletOK: MT.engine.workletOK,
+    };
+  };
+  document.getElementById('measure').addEventListener('click', () => {
+    document.getElementById('out').textContent = JSON.stringify(window.mtMeasure(), null, 2);
+  });
+</script>
+</body>
+</html>
