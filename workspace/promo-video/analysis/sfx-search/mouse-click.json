@@ -1,0 +1,86 @@
+{
+  "provider": "freesound",
+  "query": "mouse click",
+  "license_policy": "cc0",
+  "ordering": "relevance; popularity is supporting evidence only",
+  "results": [
+    {
+      "id": "fs:687107",
+      "title": "Mouse 2 Button Fast Click",
+      "author": "aphom000",
+      "duration_seconds": 0.240907,
+      "preview_url": "https://cdn.freesound.org/previews/687/687107_11545182-hq.mp3",
+      "downloads": 3213,
+      "page_url": "https://freesound.org/people/aphom000/sounds/687107/",
+      "license_label": "Creative Commons 0",
+      "description": "Audio of a mouse's right button being clicked quickly.",
+      "rating": 4.8,
+      "rating_count": 64
+    },
+    {
+      "id": "fs:534104",
+      "title": "mouse-click-double-00.flac",
+      "author": "pbimal",
+      "duration_seconds": 0.470295,
+      "preview_url": "https://cdn.freesound.org/previews/534/534104_11830391-hq.mp3",
+      "downloads": 7931,
+      "page_url": "https://freesound.org/people/pbimal/sounds/534104/",
+      "license_label": "Creative Commons 0",
+      "description": "Double click mouse button.",
+      "rating": 4.7,
+      "rating_count": 113
+    },
+    {
+      "id": "fs:431493",
+      "title": "Mouse Click",
+      "author": "LexzachGames",
+      "duration_seconds": 0.371519,
+      "preview_url": "https://cdn.freesound.org/previews/431/431493_7655947-hq.mp3",
+      "downloads": 437,
+      "page_url": "https://freesound.org/people/LexzachGames/sounds/431493/",
+      "license_label": "Creative Commons 0",
+      "description": "Just a simple sound of an Apple mouse being clicked.",
+      "rating": 4.0,
+      "rating_count": 4
+    },
+    {
+      "id": "fs:651828",
+      "title": "Mouse Click",
+      "author": "sufford",
+      "duration_seconds": 0.158186,
+      "preview_url": "https://cdn.freesound.org/previews/651/651828_12135971-hq.mp3",
+      "downloads": 172,
+      "page_url": "https://freesound.org/people/sufford/sounds/651828/",
+      "license_label": "Creative Commons 0",
+      "description": "Just a sound effect clicking the left mouse button.",
+      "rating": null,
+      "rating_count": null
+    },
+    {
+      "id": "fs:690301",
+      "title": "Double click on computer mouse",
+      "author": "Ralph0o7",
+      "duration_seconds": 0.399048,
+      "preview_url": "https://cdn.freesound.org/previews/690/690301_13580458-hq.mp3",
+      "downloads": 202,
+      "page_url": "https://freesound.org/people/Ralph0o7/sounds/690301/",
+      "license_label": "Creative Commons 0",
+      "description": "I've recorded me double clicking left mouse button. Recorded with Sennheiser e845",
+      "rating": 5.0,
+      "rating_count": 4
+    },
+    {
+      "id": "fs:328670",
+      "title": "Mouse Click",
+      "author": "Moonrise_Mystery",
+      "duration_seconds": 0.419025,
+      "preview_url": "https://cdn.freesound.org/previews/328/328670_5449831-hq.mp3",
+      "downloads": 260,
+      "page_url": "https://freesound.org/people/Moonrise_Mystery/sounds/328670/",
+      "license_label": "Creative Commons 0",
+      "description": "I recorded me clicking a computer mouse with QuickTime Player, a computer app.",
+      "rating": null,
+      "rating_count": null
+    }
+  ]
+}

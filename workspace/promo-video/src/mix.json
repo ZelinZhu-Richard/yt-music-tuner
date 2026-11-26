@@ -1,0 +1,110 @@
+{
+ "target": -16.0,
+ "pieces": [
+  {
+   "take": "A",
+   "from": 41,
+   "to": 113,
+   "lufs": -23.0,
+   "tp": -9.8,
+   "gainDb": 6
+  },
+  {
+   "take": "A",
+   "from": 113,
+   "to": 229,
+   "lufs": -18.0,
+   "tp": -7.2,
+   "gainDb": 2.0
+  },
+  {
+   "take": "A",
+   "from": 229,
+   "to": 304,
+   "lufs": -17.8,
+   "tp": -5.9,
+   "gainDb": 1.8
+  },
+  {
+   "take": "B1",
+   "from": 20,
+   "to": 38,
+   "lufs": -19.5,
+   "tp": -8.4,
+   "gainDb": 3.5
+  },
+  {
+   "take": "B1",
+   "from": 38,
+   "to": 151,
+   "lufs": -15.8,
+   "tp": -6.2,
+   "gainDb": -0.2
+  },
+  {
+   "take": "B1",
+   "from": 151,
+   "to": 223,
+   "lufs": -17.9,
+   "tp": -7.0,
+   "gainDb": 1.9
+  },
+  {
+   "take": "B2",
+   "from": 15,
+   "to": 33,
+   "lufs": -14.9,
+   "tp": -6.5,
+   "gainDb": -1.1
+  },
+  {
+   "take": "B2",
+   "from": 33,
+   "to": 151,
+   "lufs": -16.3,
+   "tp": -3.6,
+   "gainDb": 0.3
+  },
+  {
+   "take": "B2",
+   "from": 151,
+   "to": 223,
+   "lufs": -12.2,
+   "tp": -0.2,
+   "gainDb": -3.8
+  },
+  {
+   "take": "C",
+   "from": 28,
+   "to": 94,
+   "lufs": -17.0,
+   "tp": -6.8,
+   "gainDb": 1.0
+  },
+  {
+   "take": "C",
+   "from": 94,
+   "to": 175,
+   "lufs": -18.9,
+   "tp": -8.9,
+   "gainDb": 2.9
+  }
+ ],
+ "bgm": {
+  "bgm-seg1": {
+   "lufs": -12.9,
+   "tp": 0.4,
+   "gainDb": -6.4
+  },
+  "bgm-seg2": {
+   "lufs": -9.6,
+   "tp": 0.1,
+   "gainDb": -6.4
+  },
+  "bgm-seg3": {
+   "lufs": -11.5,
+   "tp": 0.2,
+   "gainDb": -6.4
+  }
+ }
+}

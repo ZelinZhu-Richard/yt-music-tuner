@@ -225,6 +225,6 @@ Ultracode: card study runs as one Workflow (one agent per card: read the card an
 | 240 | final hit | kick 0.88 → **slam 2**; decays to silence by b250 |
 
 BGM edit used by the film:
-- Segment 1 (shots 0–2): source beats 49 → 64, film beat 0 = source beat 49. The BGM ducks out with a riser before b64 (the drop is not used here).
+- Segment 1 (shots 0–2): source beats 48 → 64, film beat 0 = source beat 48 (hook 8 beats, brand 4, establish 4). The BGM ducks out with a riser before b64 (the drop is not used here).
 - Segment 2 (shots 6–7): source beats 192 → 208. Film slam 1 = source b192 at shot 6 start.
 - Segment 3 (shot 8): source beats 232 → 248, an 8-frame crossfade splice at the shot 7→8 seam. Slam 2 = source b240 (outro beat 8); the natural decay to b248 is the hold.

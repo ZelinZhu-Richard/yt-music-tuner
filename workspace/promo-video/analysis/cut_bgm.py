@@ -5,7 +5,7 @@ The BGM (Cat Walk by Arulo, Mixkit free licence) is not committed; copy it from 
 import json, subprocess
 d = json.load(open('analysis/beat_data.json'))
 bt = lambda n: d['t0'] + n * d['T']
-for name, (a, b) in {'bgm-seg1': (45, 66.2), 'bgm-seg2': (192, 208.6), 'bgm-seg3': (232, None)}.items():
+for name, (a, b) in {'bgm-seg1': (48, 66.2), 'bgm-seg2': (192, 208.6), 'bgm-seg3': (232, None)}.items():
     cmd = ['ffmpeg', '-v', 'error', '-y', '-ss', f'{bt(a):.6f}', '-i', 'public/audio/bgm/cat-walk.mp3']
     if b: cmd += ['-t', f'{bt(b) - bt(a):.6f}']
     subprocess.run(cmd + ['-ar', '48000', '-ac', '2', '-c:a', 'pcm_s16le', f'public/audio/bgm/{name}.wav'], check=True)

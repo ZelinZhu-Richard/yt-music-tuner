@@ -1,0 +1,34 @@
+{
+  "provider": "freesound",
+  "query": "paper slap",
+  "license_policy": "cc0",
+  "ordering": "relevance; popularity is supporting evidence only",
+  "results": [
+    {
+      "id": "fs:131358",
+      "title": "Rolled paper,slapping 9.wav",
+      "author": "nahmandub",
+      "duration_seconds": 0.447211,
+      "preview_url": "https://cdn.freesound.org/previews/131/131358_1513948-hq.mp3",
+      "downloads": 379,
+      "page_url": "https://freesound.org/people/nahmandub/sounds/131358/",
+      "license_label": "Creative Commons 0",
+      "description": "This is sound of a rolled paper slapping the lighting. You can use this sound like some percussion sound.",
+      "rating": 4.3,
+      "rating_count": 4
+    },
+    {
+      "id": "fs:67040",
+      "title": "Newspaper_9.wav",
+      "author": "waterboy920",
+      "duration_seconds": 0.532721,
+      "preview_url": "https://cdn.freesound.org/previews/67/67040_451339-hq.mp3",
+      "downloads": 1770,
+      "page_url": "https://freesound.org/people/waterboy920/sounds/67040/",
+      "license_label": "Creative Commons 0",
+      "description": "Sound of a newpaper or magazine hitting the ground. Recorded sound effect for a production of the play Our Town.",
+      "rating": 4.5,
+      "rating_count": 8
+    }
+  ]
+}

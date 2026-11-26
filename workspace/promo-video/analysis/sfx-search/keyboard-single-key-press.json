@@ -1,0 +1,86 @@
+{
+  "provider": "freesound",
+  "query": "keyboard single key press",
+  "license_policy": "cc0",
+  "ordering": "relevance; popularity is supporting evidence only",
+  "results": [
+    {
+      "id": "fs:766640",
+      "title": "Keyboard_Tactile_9",
+      "author": "StavSounds",
+      "duration_seconds": 0.193515,
+      "preview_url": "https://cdn.freesound.org/previews/766/766640_7862587-hq.mp3",
+      "downloads": 557,
+      "page_url": "https://freesound.org/people/StavSounds/sounds/766640/",
+      "license_label": "Creative Commons 0",
+      "description": "A single key press on a tactile mechanical keyboard.",
+      "rating": 5.0,
+      "rating_count": 8
+    },
+    {
+      "id": "fs:378085",
+      "title": "mechanical key hard.wav",
+      "author": "bigmonmulgrew",
+      "duration_seconds": 0.307914,
+      "preview_url": "https://cdn.freesound.org/previews/378/378085_6260145-hq.mp3",
+      "downloads": 1242,
+      "page_url": "https://freesound.org/people/bigmonmulgrew/sounds/378085/",
+      "license_label": "Creative Commons 0",
+      "description": "A hard Press on a mechanical Keyboard. A single keystroke pressed.",
+      "rating": 4.8,
+      "rating_count": 14
+    },
+    {
+      "id": "fs:570754",
+      "title": "Keyboard - Press down",
+      "author": "Foxfire-",
+      "duration_seconds": 0.359909,
+      "preview_url": "https://cdn.freesound.org/previews/570/570754_12873144-hq.mp3",
+      "downloads": 629,
+      "page_url": "https://freesound.org/people/Foxfire-/sounds/570754/",
+      "license_label": "Creative Commons 0",
+      "description": "A clear tap of a single key on my keyboard, I do not release the key in this recording. Mechanical switch, Cherry MX Browns.",
+      "rating": 4.9,
+      "rating_count": 17
+    },
+    {
+      "id": "fs:491920",
+      "title": "BotonTeclado.wav",
+      "author": "cmilo1269",
+      "duration_seconds": 0.273401,
+      "preview_url": "https://cdn.freesound.org/previews/491/491920_10630312-hq.mp3",
+      "downloads": 74,
+      "page_url": "https://freesound.org/people/cmilo1269/sounds/491920/",
+      "license_label": "Creative Commons 0",
+      "description": "Sound when you press a single key on the keyboard.",
+      "rating": null,
+      "rating_count": null
+    },
+    {
+      "id": "fs:734201",
+      "title": "Spacebar SFX 2",
+      "author": "NotSpideeyDev",
+      "duration_seconds": 0.252979,
+      "preview_url": "https://cdn.freesound.org/previews/734/734201_15961219-hq.mp3",
+      "downloads": 247,
+      "page_url": "https://freesound.org/people/NotSpideeyDev/sounds/734201/",
+      "license_label": "Creative Commons 0",
+      "description": "Pressed spacebar key",
+      "rating": 5.0,
+      "rating_count": 3
+    },
+    {
+      "id": "fs:701113",
+      "title": "Computer Keyboard Foley Percussion",
+      "author": "8bitmyketison",
+      "duration_seconds": 0.124399,
+      "preview_url": "https://cdn.freesound.org/previews/701/701113_15173053-hq.mp3",
+      "downloads": 272,
+      "page_url": "https://freesound.org/people/8bitmyketison/sounds/701113/",
+      "license_label": "Creative Commons 0",
+      "description": "Oneshot recording of a single key being pressed on an old computer keyboard.",
+      "rating": 4.7,
+      "rating_count": 7
+    }
+  ]
+}

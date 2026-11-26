@@ -1,0 +1,86 @@
+{
+  "provider": "freesound",
+  "query": "whoosh",
+  "license_policy": "cc0",
+  "ordering": "relevance; popularity is supporting evidence only",
+  "results": [
+    {
+      "id": "fs:369011",
+      "title": "Whoosh 03 (Mouth Fx)",
+      "author": "Flying_Deer_Fx",
+      "duration_seconds": 1.1483,
+      "preview_url": "https://cdn.freesound.org/previews/369/369011_6812364-hq.mp3",
+      "downloads": 113,
+      "page_url": "https://freesound.org/people/Flying_Deer_Fx/sounds/369011/",
+      "license_label": "Creative Commons 0",
+      "description": "Just a whoosh sound. --- This sound is part of the \"Mouth Fx for Video Games\" pack.",
+      "rating": 1.0,
+      "rating_count": 7
+    },
+    {
+      "id": "fs:802119",
+      "title": "whoosh_fx",
+      "author": "ScythicBlade",
+      "duration_seconds": 1.0,
+      "preview_url": "https://cdn.freesound.org/previews/802/802119_17255508-hq.mp3",
+      "downloads": 96,
+      "page_url": "https://freesound.org/people/ScythicBlade/sounds/802119/",
+      "license_label": "Creative Commons 0",
+      "description": "A 1-second white-noise whoosh with a 0.1 s fade-in and 0.2 s fade-out envelope, ideal for marking section changes or transitions in a mix",
+      "rating": 3.2,
+      "rating_count": 10
+    },
+    {
+      "id": "fs:511593",
+      "title": "whoosh.wav",
+      "author": "lartti",
+      "duration_seconds": 0.620204,
+      "preview_url": "https://cdn.freesound.org/previews/511/511593_1654547-hq.mp3",
+      "downloads": 458,
+      "page_url": "https://freesound.org/people/lartti/sounds/511593/",
+      "license_label": "Creative Commons 0",
+      "description": "This is whoosh. Recorded with Zoom-recorder.",
+      "rating": 5.0,
+      "rating_count": 3
+    },
+    {
+      "id": "fs:838158",
+      "title": "Whoosh",
+      "author": "JustASeriesofFonetics",
+      "duration_seconds": 1.0,
+      "preview_url": "https://cdn.freesound.org/previews/838/838158_12376155-hq.mp3",
+      "downloads": 210,
+      "page_url": "https://freesound.org/people/JustASeriesofFonetics/sounds/838158/",
+      "license_label": "Creative Commons 0",
+      "description": "An Audacity generated Whoosh that tries to be as close as the one in the Matrix with my limited knowledge.",
+      "rating": 4.5,
+      "rating_count": 4
+    },
+    {
+      "id": "fs:405553",
+      "title": "Fading/whooshing sound effect",
+      "author": "Raclure",
+      "duration_seconds": 0.544104,
+      "preview_url": "https://cdn.freesound.org/previews/405/405553_6436863-hq.mp3",
+      "downloads": 794,
+      "page_url": "https://freesound.org/people/Raclure/sounds/405553/",
+      "license_label": "Creative Commons 0",
+      "description": "Sound of something whooshing away created using audacity",
+      "rating": 4.6,
+      "rating_count": 10
+    },
+    {
+      "id": "fs:368360",
+      "title": "whoosh1.mp3",
+      "author": "is44c",
+      "duration_seconds": 0.155465,
+      "preview_url": "https://cdn.freesound.org/previews/368/368360_6332480-hq.mp3",
+      "downloads": 5103,
+      "page_url": "https://freesound.org/people/is44c/sounds/368360/",
+      "license_label": "Creative Commons 0",
+      "description": "A Simple whoosh.",
+      "rating": 4.4,
+      "rating_count": 58
+    }
+  ]
+}

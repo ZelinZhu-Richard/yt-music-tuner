@@ -1,7 +1,14 @@
 // Shot 8: outro. Card: logo-shrink-wordmark-lockup (video-shotcraft), re-skinned to Sticker Sheet.
 //
-// The card runs on its own 132 f time base (t = (frame - CARD_OFF) / 131), offset so its landing
-// (t = 0.28, end of the 5.4x -> 1 shrink) lands on outro beat 8 = slam 2 = the BGM's final hit.
+// Sequence (nothing overlaps): the big cut ring arrives on the cut (f0) and collapses alone on the
+// paper; the mark lands on outro beat 5 (card t0.28, with the card's single shockwave); the
+// "music tuner" pill slides out and the full lockup is complete on outro beat 8 = slam 2 = the BGM's
+// final hit (camera punch). Only THEN does the copy enter below, one step per beat: headline (b9),
+// store pill (b10), privacy line (b10.5), credit (b11). Everything is still from ~f168 to the end.
+//
+// The card runs on its own 132 f time base (t = (frame - CARD_OFF) / 131), offset so the wordmark
+// reveal (t0.40-0.60) ends on slam 2; its landing (t = 0.28, end of the 5.4x -> 1 shrink) then falls
+// on outro beat 5.
 // Card geometry lives in 480x270 design px inside a CSS-zoom stage (x4, raster = 'zoom'); the paper
 // dot grid and the copy hierarchy below the lockup are drawn at native 1920 px.
 //
@@ -75,8 +82,9 @@ const WORD_W = PILL_W + 2 * PILL_RIM; // measured outer width of the wordmark pi
 const SHIFT = -(ICON_VIS + GAP + WORD_W) / 2 + ICON_VIS / 2;
 const ROW_LEFT = SHIFT + ICON_VIS / 2 + GAP + PILL_RIM; // pill box left edge relative to centre
 
-// Card t=0 sits so landing (t = 0.28) falls on outro beat 8 (slam 2).
-const CARD_OFF = local.outro(8) - 37; // t(local.outro(8)) = 37/131 = 0.2824 -> shrink done on the hit
+// Card t=0 sits so the wordmark reveal (slide t0.40-0.60) ends on outro beat 8 (slam 2):
+// CARD_OFF = 111 - 79 = 32 -> landing t0.28 = f69 = outro beat 5.
+const CARD_OFF = local.outro(8) - Math.round(0.6 * 131);
 
 // shrink 5.4 -> 1 (inOutCubic, t0.02-0.28) with the +6% sin brake (t0.26-0.37)
 const scaleAt = (t: number) => {
@@ -112,13 +120,20 @@ export const Outro: React.FC<OutroProps> = (props) => {
   const CX = STAGE_W / 2;
   const CY = p.lockY;
 
-  // ---- pre-roll (before the card's t = 0): ring + disc arrive from beat 4 so t=0 does not pop ----
-  const preIn = ramp(frame, local.outro(4), CARD_OFF - local.outro(4), EASE.out);
-  const preScale = lerp(preIn, 0.88, 1);
+  // ---- pre-roll (before the card's t = 0): hard cut on outro beat 0 straight to the big ring + disc
+  // (no blank paper frame), which ease from 0.88 to the card's t=0 size so t=0 does not pop ----
+  const preIn = 1;
+  const preScale = lerp(ramp(frame, 0, CARD_OFF, EASE.out), 0.88, 1);
+  // Pre-roll spin: the cut ring is already turning from f0 (ease-in from rest) and reaches the card's
+  // t=0 spin velocity (1500/131 deg/f) exactly at CARD_OFF, so there is no frozen ring after the cut
+  // and no velocity jump when the card's own outCubic spin takes over. 0 from CARD_OFF on.
+  const PRE_SPIN = ((1500 / 131) * CARD_OFF) / 2; // deg; d/df of PRE_SPIN*(1-u^2) at u=1 = -1500/131
+  const preU = Math.min(1, frame / CARD_OFF);
+  const preSpin = PRE_SPIN * (1 - preU * preU);
 
   // ---- card state ----
   const s = scaleAt(t) * preScale;
-  const spin = spinAt(t);
+  const spin = spinAt(t) + preSpin;
   const shift = seg(t, 0.34, 0.47, E.inOutCubic) * SHIFT;
   const heal = seg(t, 0.1, 0.28, E.inOutQuad);
   const markIn = seg(t, 0.24, 0.32, E.inOutQuad);
@@ -131,7 +146,7 @@ export const Outro: React.FC<OutroProps> = (props) => {
   // ---- wordmark reveal: the pill slides out from behind the icon (playful landing), masked at the
   // icon centre; the word inside keeps the card's 8 -> 0 drift + 2.5 px focus pull as one unit ----
   const slide = ramp(t, 0.4, 0.2, EASE.slap); // t0.40-0.60
-  const word = seg(t, 0.44, 0.62, E.outCubic);
+  const word = seg(t, 0.44, 0.6, E.outCubic); // text crisp on the hit
   const pillLeftFinal = CX + ROW_LEFT; // design px
   const clipLeft = CX + shift; // current icon centre
   const pillTravel = PILL_W + GAP + ICON_VIS / 2 + 2 * PILL_RIM;
@@ -143,18 +158,22 @@ export const Outro: React.FC<OutroProps> = (props) => {
     frame < hit ? 0 : frame < hit + 2 ? (frame - hit) / 2 : 1 - ramp(frame, hit + 2, 12, EASE.out);
   const camScale = 1 + 0.02 * punch;
 
-  // ---- copy hierarchy (native px) ----
-  const headIn = ramp(frame, local.outro(0), 27, EASE.slap);
-  const headOp = ramp(frame, local.outro(0), 8, EASE.out);
+  // ---- copy hierarchy (native px), entering only after the lockup is complete, one per beat ----
+  // headline: whole-line sticker slap on outro beat 9 (27 f, settled f152)
+  const HEAD = local.outro(9); // f125
+  const headIn = ramp(frame, HEAD, 27, EASE.slap);
+  const headOp = ramp(frame, HEAD, 8, EASE.out);
   // Store pill + privacy line: the card's whole-line tagline grammar (opacity outQuad 0.12 t-span =
-  // 16 f, rise 3 design px outCubic over 0.14 t-span = 18 f), started once the wordmark has settled
-  // so the whole hierarchy holds still for >= 1.5 s before the end.
-  const TAG = CARD_OFF + Math.round(0.595 * 131); // ~f152
+  // 16 f, rise 3 design px outCubic over 0.14 t-span = 18 f), on beat 10 and half a beat later.
+  const TAG = local.outro(10); // f138 -> settled f156
+  const PRIV = Math.round((local.outro(10) + local.outro(11)) / 2); // f145 -> settled f163
   const tagOp = ramp(frame, TAG, 16, E.outQuad);
   const tagY = lerp(ramp(frame, TAG, 18, E.outCubic), 12, 0);
-  const privOp = ramp(frame, TAG + 3, 16, E.outQuad);
-  const privY = lerp(ramp(frame, TAG + 3, 18, E.outCubic), 12, 0);
-  const creditOp = ramp(frame, 6, 24, EASE.out);
+  const privOp = ramp(frame, PRIV, 16, E.outQuad);
+  const privY = lerp(ramp(frame, PRIV, 18, E.outCubic), 12, 0);
+  // credit: lowest hierarchy, last, a plain fade on beat 11 (settled f168; hold f168-f221 = 1.8 s)
+  const CREDIT = local.outro(11); // f152
+  const creditOp = ramp(frame, CREDIT, 16, EASE.out);
 
   const icon = (sc: number, rot: number, opacity: number, ghost = false) => (
     <div
@@ -299,7 +318,7 @@ export const Outro: React.FC<OutroProps> = (props) => {
 
       {/* copy hierarchy below the lockup (native px) */}
       <AbsoluteFill style={{ fontFamily: FONT, fontWeight: 800, textTransform: 'lowercase' }}>
-        {/* headline: whole-line sticker slap on outro beat 0 */}
+        {/* headline: whole-line sticker slap on outro beat 9, after the lockup */}
         <div
           style={{
             position: 'absolute',
@@ -312,10 +331,8 @@ export const Outro: React.FC<OutroProps> = (props) => {
             transform: `translateY(-50%) translateY(${lerp(headIn, 46, 0)}px) scale(${lerp(headIn, 0.9, 1)})`,
           }}
         >
-          <div style={{ position: 'relative', fontSize: p.headlineSize, lineHeight: 1.1, letterSpacing: '-0.02em', whiteSpace: 'pre' }}>
-            {/* die-cut white rim under the ink (keeps it clean where the big ring passes behind) */}
-            <span style={{ position: 'absolute', inset: 0, color: '#fff', WebkitTextStroke: '14px #fff' }}>{p.headline}</span>
-            <span style={{ position: 'relative', color: p.ink }}>{p.headline}</span>
+          <div style={{ fontSize: p.headlineSize, lineHeight: 1.1, letterSpacing: '-0.02em', whiteSpace: 'pre', color: p.ink }}>
+            {p.headline}
           </div>
         </div>
         {/* store pill (the card's tagline slot) */}

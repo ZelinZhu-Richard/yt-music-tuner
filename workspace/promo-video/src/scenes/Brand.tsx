@@ -118,17 +118,18 @@ const Glyph: React.FC<{ paths: string[]; color: string }> = ({ paths, color }) =
 
 // One tile. tint = null → unlit ("not yet stickered"); lit → pastel sticker with white rim + soft shadow.
 // glowK (card's 12 f glow overshoot) drives the shadow and a 2 px lift instead of a glow.
-const Tile: React.FC<{ paths: string[]; gray: string; tint: RGB | null; glowK: number }> = ({ paths, gray, tint, glowK }) => {
+const tileShadow = (glowK: number) => `0 ${(6 * glowK).toFixed(1)}px ${(14 * glowK).toFixed(1)}px rgba(0,0,0,.14)`;
+const tileLift = (glowK: number) => `translateY(${(-2 * ((glowK - 1) / 1.2)).toFixed(2)}px)`;
+const Tile: React.FC<{ paths: string[]; gray: string; tint: RGB | null; glowK: number; shadow?: boolean }> = ({ paths, gray, tint, glowK, shadow = true }) => {
   const lit = tint !== null;
-  const over = (glowK - 1) / 1.2; // 0..1
   return (
     <div style={{
       position: 'absolute', left: 0, top: 0, width: TILE, height: TILE, borderRadius: RADIUS,
       background: lit ? css(tint) : UNLIT_FILL,
       boxShadow: lit
-        ? `0 0 0 5px #fff, 0 ${(6 * glowK).toFixed(1)}px ${(14 * glowK).toFixed(1)}px rgba(0,0,0,.14)`
+        ? `0 0 0 5px #fff${shadow ? `, ${tileShadow(glowK)}` : ''}`
         : 'inset 0 0 0 1px rgba(0,0,0,.06)',
-      transform: lit ? `translateY(${(-2 * over).toFixed(2)}px)` : undefined,
+      transform: lit ? tileLift(glowK) : undefined,
       display: 'flex', alignItems: 'center', justifyContent: 'center',
     }}>
       <Glyph paths={paths} color={lit ? 'rgba(0,0,0,.86)' : gray} />
@@ -136,7 +137,7 @@ const Tile: React.FC<{ paths: string[]; gray: string; tint: RGB | null; glowK: n
   );
 };
 
-const CLIP_PAD = 24; // clip box bleed so the white rim + shadow fill top-down with the colour
+const CLIP_PAD = 6; // clip box bleed so the white 5 px rim fills top-down with the colour (the drop shadow stays outside the clip)
 
 const IconField: React.FC<{ frame: number; duration: number; waves: RGB[] }> = ({ frame, duration, waves }) => {
   const inhale = ramp(frame, B1 - 5, 5, EASE.smooth) * (1 - ramp(frame, B1, 4, EASE.out));
@@ -168,13 +169,20 @@ const IconField: React.FC<{ frame: number; duration: number; waves: RGB[] }> = (
       }}>
         <Tile paths={ic.shape} gray={ic.gray} tint={flipping ? prev : cur} glowK={glowK} />
         {flipping && (
+          // Drop shadow of the arriving sticker: outside the clip (a clipped blur would show a hard edge), eased in with the fill.
+          <div style={{
+            position: 'absolute', left: 0, top: 0, width: TILE, height: TILE, borderRadius: RADIUS,
+            boxShadow: tileShadow(glowK), transform: tileLift(glowK), opacity: prev ? 0 : EASE.out(p),
+          }} />
+        )}
+        {flipping && (
           // New colour (with its rim) fills top-down in the wave direction: a clip wipe, never an opacity crossfade.
           <div style={{
             position: 'absolute', left: -CLIP_PAD, top: -CLIP_PAD, width: TILE + 2 * CLIP_PAD, height: TILE + 2 * CLIP_PAD,
             clipPath: `inset(0 0 ${((1 - EASE.out(p)) * 100).toFixed(2)}% 0)`,
           }}>
             <div style={{ position: 'absolute', left: CLIP_PAD, top: CLIP_PAD, width: TILE, height: TILE }}>
-              <Tile paths={ic.shape} gray={ic.gray} tint={cur} glowK={glowK} />
+              <Tile paths={ic.shape} gray={ic.gray} tint={cur} glowK={glowK} shadow={false} />
             </div>
           </div>
         )}
@@ -373,7 +381,8 @@ export const Brand: React.FC<BrandProps> = (props) => {
         transform: `translateX(-50%) translateY(${((1 - sub) * 10).toFixed(2)}px) rotate(1deg)`,
         opacity: sub,
         padding: '12px 30px', borderRadius: 999, background: C.white, boxShadow: PILL_SHADOW,
-        fontFamily: FONT, fontWeight: 800, fontSize: P.subtitleSize, lineHeight: 1.1, letterSpacing: '-0.01em',
+        // Neutral-positive tracking: at -0.01em the 800-weight "u" and "b" touch and "youtube" reads as "youtu.be".
+        fontFamily: FONT, fontWeight: 800, fontSize: P.subtitleSize, lineHeight: 1.1, letterSpacing: '0.01em',
         color: P.subtitleColor, whiteSpace: 'nowrap',
       }}>
         {P.subtitle}

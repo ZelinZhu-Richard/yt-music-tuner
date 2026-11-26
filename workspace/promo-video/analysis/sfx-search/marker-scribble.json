@@ -1,0 +1,73 @@
+{
+  "provider": "freesound",
+  "query": "marker scribble",
+  "license_policy": "cc0",
+  "ordering": "relevance; popularity is supporting evidence only",
+  "results": [
+    {
+      "id": "fs:761665",
+      "title": "Pencil Scribble (9)",
+      "author": "JellyDaisies",
+      "duration_seconds": 0.412542,
+      "preview_url": "https://cdn.freesound.org/previews/761/761665_11794886-hq.mp3",
+      "downloads": 1113,
+      "page_url": "https://freesound.org/people/JellyDaisies/sounds/761665/",
+      "license_label": "Creative Commons 0",
+      "description": "A pencil scribbling. Originally made for UI sfx for an art-themed game, which never happened. Recorded on a CM25 MkIII condenser mic with the Focusrite Scarlett Solo. Feel free to use however you want, except redistribution/reuploading on it&#x27;s own as a raw file. That&#x27;s not cool :( Part of the Pencil Scribbles Pack. If you like it leave a rating &amp; comment !",
+      "rating": 4.9,
+      "rating_count": 28
+    },
+    {
+      "id": "fs:211247",
+      "title": "Scribble",
+      "author": "Tomoyo Ichijouji",
+      "duration_seconds": 1.18422,
+      "preview_url": "https://cdn.freesound.org/previews/211/211247_1506161-hq.mp3",
+      "downloads": 10379,
+      "page_url": "https://freesound.org/people/Tomoyo%20Ichijouji/sounds/211247/",
+      "license_label": "Creative Commons 0",
+      "description": "Me scribbling on a stiff printer paper with a 0.5mm mechanical pencil.",
+      "rating": 4.7,
+      "rating_count": 102
+    },
+    {
+      "id": "fs:257518",
+      "title": "Scribble_short.wav",
+      "author": "waldram",
+      "duration_seconds": 1.26599,
+      "preview_url": "https://cdn.freesound.org/previews/257/257518_114036-hq.mp3",
+      "downloads": 2503,
+      "page_url": "https://freesound.org/people/waldram/sounds/257518/",
+      "license_label": "Creative Commons 0",
+      "description": "fast short scribbles on plastic surface. Recorded with Iphone 5. Noise reduced with Audacity.",
+      "rating": 4.6,
+      "rating_count": 29
+    },
+    {
+      "id": "fs:335953",
+      "title": "marker-whiteboard-short05",
+      "author": "newagesoup",
+      "duration_seconds": 0.74375,
+      "preview_url": "https://cdn.freesound.org/previews/335/335953_4067257-hq.mp3",
+      "downloads": 365,
+      "page_url": "https://freesound.org/people/newagesoup/sounds/335953/",
+      "license_label": "Creative Commons 0",
+      "description": "Writing on a whiteboard. Cut up, EQ'd and compressed this sound: http://freesound.org/people/edctrainer/sounds/251677/",
+      "rating": 4.2,
+      "rating_count": 5
+    },
+    {
+      "id": "fs:687127",
+      "title": "Drawing circles by pen.m4a",
+      "author": "cokolwiek555666",
+      "duration_seconds": 0.298667,
+      "preview_url": "https://cdn.freesound.org/previews/687/687127_14188826-hq.mp3",
+      "downloads": 91,
+      "page_url": "https://freesound.org/people/cokolwiek555666/sounds/687127/",
+      "license_label": "Creative Commons 0",
+      "description": "Sound of me drawing circles by blue marker on piece of paper",
+      "rating": null,
+      "rating_count": null
+    }
+  ]
+}

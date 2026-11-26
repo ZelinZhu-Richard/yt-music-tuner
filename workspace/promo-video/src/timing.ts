@@ -15,15 +15,16 @@ export const OUTPUT_AUDIO_OFFSET_SEC = 0;
 export const segBeatF = (segFrom: number, n: number) => Math.round(segFrom + (n * BEAT_INT + OUTPUT_AUDIO_OFFSET_SEC) * FPS);
 
 // BGM segments: files cut at exact source-beat times (public/audio/bgm/bgm-seg*.wav).
-//   seg1 = source beats 45 → 66 (shots 0–2, ducks out before the b64 drop)
+//   seg1 = source beats 48 → 66 (shots 0–2, ducks out before the b64 drop)
 //   seg2 = source beats 192 → 208 (shots 6–7; b192 drop = slam 1)
 //   seg3 = source beats 232 → end (shot 8; b240 final hit = slam 2)
 const S1 = 0;
 const s1 = (n: number) => segBeatF(S1, n);
 
-const HOOK = { from: s1(0), to: s1(11) };
-const BRAND = { from: s1(11), to: s1(15) };
-const ESTABLISH = { from: s1(15), to: s1(19) };
+// Hook 8 beats (user asked 3.0–3.5 s; 8 beats = 3.69 s is the nearest beat length that still reads)
+const HOOK = { from: s1(0), to: s1(8) };
+const BRAND = { from: s1(8), to: s1(12) };
+const ESTABLISH = { from: s1(12), to: s1(16) };
 
 const DEMO_FROM = ESTABLISH.to;
 const DEMO_TO = DEMO_FROM + DEMO_FRAMES;
@@ -59,8 +60,8 @@ export const BGM_SEGMENTS = [
 // Local beat helpers for the BGM shots (frames relative to the shot start).
 export const local = {
   hook: (n: number) => s1(n) - HOOK.from,
-  brand: (n: number) => s1(11 + n) - BRAND.from,
-  establish: (n: number) => s1(15 + n) - ESTABLISH.from,
+  brand: (n: number) => s1(8 + n) - BRAND.from,
+  establish: (n: number) => s1(12 + n) - ESTABLISH.from,
   montage: (n: number) => s2(n) - MONTAGE.from,
   styles: (n: number) => s2(8 + n) - STYLES.from,
   outro: (n: number) => s3(n) - OUTRO.from,

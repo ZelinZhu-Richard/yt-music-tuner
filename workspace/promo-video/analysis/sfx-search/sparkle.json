@@ -1,0 +1,86 @@
+{
+  "provider": "freesound",
+  "query": "sparkle",
+  "license_policy": "cc0",
+  "ordering": "relevance; popularity is supporting evidence only",
+  "results": [
+    {
+      "id": "fs:462095",
+      "title": "Sparkling Star 01.wav",
+      "author": "LilMati",
+      "duration_seconds": 2.79982,
+      "preview_url": "https://cdn.freesound.org/previews/462/462095_6142149-hq.mp3",
+      "downloads": 2502,
+      "page_url": "https://freesound.org/people/LilMati/sounds/462095/",
+      "license_label": "Creative Commons 0",
+      "description": "[Sparkling_Star_02.wav] [Shooting Star.wav] A star sparkling from far, far away. So far away in the vast universe.",
+      "rating": 3.4,
+      "rating_count": 80
+    },
+    {
+      "id": "fs:880778",
+      "title": "Magic Vanish Disappear",
+      "author": "Qvantor",
+      "duration_seconds": 2.78965,
+      "preview_url": "https://cdn.freesound.org/previews/880/880778_19512113-hq.mp3",
+      "downloads": 82,
+      "page_url": "https://freesound.org/people/Qvantor/sounds/880778/",
+      "license_label": "Creative Commons 0",
+      "description": "Magic vanish: a glass ding, then sparkles running up and fading away over a rising breath of air. For vanishing, disappearing, invisibility and despawning. Open its preset in Chisper, a free browser synth, play it and tweak it to your needs: https://chisper.qvantor.org/?preset=cebd109d-ae82-4831-96d3-949bee59c27d",
+      "rating": null,
+      "rating_count": null
+    },
+    {
+      "id": "fs:878614",
+      "title": "Gem Sparkle",
+      "author": "Qvantor",
+      "duration_seconds": 2.34231,
+      "preview_url": "https://cdn.freesound.org/previews/878/878614_19512113-hq.mp3",
+      "downloads": 378,
+      "page_url": "https://freesound.org/people/Qvantor/sounds/878614/",
+      "license_label": "Creative Commons 0",
+      "description": "Gem sparkle: a crystal chord of very high glass notes with flutter and a long bright echo. For gems, diamonds, crystals and rare loot. Open its preset in Chisper, a free browser synth, play it and tweak it to your needs: https://chisper.qvantor.org/?preset=5449876b-d47c-480b-8595-8684fc9b7f11",
+      "rating": 4.8,
+      "rating_count": 5
+    },
+    {
+      "id": "fs:545238",
+      "title": "Item Sparkle",
+      "author": "Mr._Fritz_",
+      "duration_seconds": 0.573417,
+      "preview_url": "https://cdn.freesound.org/previews/545/545238_11408647-hq.mp3",
+      "downloads": 7009,
+      "page_url": "https://freesound.org/people/Mr._Fritz_/sounds/545238/",
+      "license_label": "Creative Commons 0",
+      "description": "Item Sparkle sound. Shiny item hidden from within grass.",
+      "rating": 4.6,
+      "rating_count": 95
+    },
+    {
+      "id": "fs:511485",
+      "title": "cartoon_wink_magic_sparkle.wav",
+      "author": "MLaudio",
+      "duration_seconds": 1.27129,
+      "preview_url": "https://cdn.freesound.org/previews/511/511485_6890478-hq.mp3",
+      "downloads": 31562,
+      "page_url": "https://freesound.org/people/MLaudio/sounds/511485/",
+      "license_label": "Creative Commons 0",
+      "description": "A sparkle, wink sound. Great for games, cartoon type things.",
+      "rating": 4.7,
+      "rating_count": 474
+    },
+    {
+      "id": "fs:856641",
+      "title": "Cartoon Magic Transition",
+      "author": "qubodup",
+      "duration_seconds": 2.5,
+      "preview_url": "https://cdn.freesound.org/previews/856/856641_71257-hq.mp3",
+      "downloads": 269,
+      "page_url": "https://freesound.org/people/qubodup/sounds/856641/",
+      "license_label": "Creative Commons 0",
+      "description": "Loud magical cartoon sound effect. A mix of Scratching strings 1 (cc0) by Stella1111111 and Sparkling Star 02.wav (cc0) by LilMati. Audacity Sliding Stretch used.",
+      "rating": 4.8,
+      "rating_count": 4
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "provider": "freesound",
+  "query": "boom hit",
+  "license_policy": "cc0",
+  "ordering": "relevance; popularity is supporting evidence only",
+  "results": [
+    {
+      "id": "fs:339437",
+      "title": "super low bass hit kick drum wAv",
+      "author": "phluidbox",
+      "duration_seconds": 0.330583,
+      "preview_url": "https://cdn.freesound.org/previews/339/339437_2908654-hq.mp3",
+      "downloads": 2585,
+      "page_url": "https://freesound.org/people/phluidbox/sounds/339437/",
+      "license_label": "Creative Commons 0",
+      "description": "super low bass hit kick drum thump lowend subs sub deep base-drum bass-drum percussion boom",
+      "rating": 4.6,
+      "rating_count": 29
+    },
+    {
+      "id": "fs:565952",
+      "title": "strong hit",
+      "author": "axilirate",
+      "duration_seconds": 1.0529,
+      "preview_url": "https://cdn.freesound.org/previews/565/565952_10318742-hq.mp3",
+      "downloads": 538,
+      "page_url": "https://freesound.org/people/axilirate/sounds/565952/",
+      "license_label": "Creative Commons 0",
+      "description": "A hit sound from my game",
+      "rating": 4.2,
+      "rating_count": 9
+    },
+    {
+      "id": "fs:795591",
+      "title": "String, Hit, Inside Piano, G#",
+      "author": "VizAion",
+      "duration_seconds": 0.764807,
+      "preview_url": "https://cdn.freesound.org/previews/795/795591_17061405-hq.mp3",
+      "downloads": 41,
+      "page_url": "https://freesound.org/people/VizAion/sounds/795591/",
+      "license_label": "Creative Commons 0",
+      "description": "Closely recorded hit with a nail on G# string inside piano with a bit of resonance and squeaks.",
+      "rating": 5.0,
+      "rating_count": 3
+    },
+    {
+      "id": "fs:127166",
+      "title": "piano_chord_hit_3b.wav",
+      "author": "Daphne_in_Wonderland",
+      "duration_seconds": 0.590437,
+      "preview_url": "https://cdn.freesound.org/previews/127/127166_667113-hq.mp3",
+      "downloads": 126,
+      "page_url": "https://freesound.org/people/Daphne_in_Wonderland/sounds/127166/",
+      "license_label": "Creative Commons 0",
+      "description": "piano chord hit from inside, with slight reverb",
+      "rating": null,
+      "rating_count": null
+    },
+    {
+      "id": "fs:748236",
+      "title": "Riser Hit sfx 078",
+      "author": "AudioPapkin",
+      "duration_seconds": 2.168,
+      "preview_url": "https://cdn.freesound.org/previews/748/748236_8698658-hq.mp3",
+      "downloads": 332,
+      "page_url": "https://freesound.org/people/AudioPapkin/sounds/748236/",
+      "license_label": "Creative Commons 0",
+      "description": "Support me buy me coffee : https://buymeacoffee.com/audiopapkin Riser Hit effect,is perfect for cinematic uses,video games. Effects recorded from the field. Recording gear-Tascam Portacapture x8 and Microphone - RØDE NTG5 REAPER DAW - audio processing My YouTube channel: https://www.youtube.com/channel/UC3LZ6GTrLwgmpXbLLQnS0lw",
+      "rating": 4.7,
+      "rating_count": 10
+    },
+    {
+      "id": "fs:711070",
+      "title": "Riser Hit sfx 051",
+      "author": "AudioPapkin",
+      "duration_seconds": 2.8,
+      "preview_url": "https://cdn.freesound.org/previews/711/711070_8698658-hq.mp3",
+      "downloads": 197,
+      "page_url": "https://freesound.org/people/AudioPapkin/sounds/711070/",
+      "license_label": "Creative Commons 0",
+      "description": "Support me buy me coffee : https://buymeacoffee.com/audiopapkin Riser Hit effect,is perfect for cinematic uses,video games. Effects recorded from the field. Recording gear-Zoom h6 and Microphone - RØDE NTG5 REAPER DAW - audio processing My YouTube channel: https://www.youtube.com/channel/UC3LZ6GTrLwgmpXbLLQnS0lw",
+      "rating": 4.1,
+      "rating_count": 7
+    }
+  ]
+}

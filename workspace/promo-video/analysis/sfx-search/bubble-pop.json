@@ -1,0 +1,86 @@
+{
+  "provider": "freesound",
+  "query": "bubble pop",
+  "license_policy": "cc0",
+  "ordering": "relevance; popularity is supporting evidence only",
+  "results": [
+    {
+      "id": "fs:868713",
+      "title": "Bubble_5",
+      "author": "BenParamoreAudio",
+      "duration_seconds": 0.0306576,
+      "preview_url": "https://cdn.freesound.org/previews/868/868713_6676462-hq.mp3",
+      "downloads": 475,
+      "page_url": "https://freesound.org/people/BenParamoreAudio/sounds/868713/",
+      "license_label": "Creative Commons 0",
+      "description": "Lip popping edited into a stylised bubble popping sound. Five variations are available in my library. Thank you for viewing my sound, as always, accreditation is appreciated but not required. Please remember to support fellow creatives and use human made sounds/music. If you have a need for bespoke sounds, please reach out to me.",
+      "rating": 4.6,
+      "rating_count": 14
+    },
+    {
+      "id": "fs:878245",
+      "title": "UI Bubble Pop",
+      "author": "Qvantor",
+      "duration_seconds": 0.242292,
+      "preview_url": "https://cdn.freesound.org/previews/878/878245_19512113-hq.mp3",
+      "downloads": 224,
+      "page_url": "https://freesound.org/people/Qvantor/sounds/878245/",
+      "license_label": "Creative Commons 0",
+      "description": "Short bubble pop rising an octave, for pop-ups, likes, chat bubbles and playful buttons. Open its preset in Chisper, a free browser synth, and tweak it to your needs: https://chisper.qvantor.org/?preset=27128f78-8d84-4802-8784-7a4f27503641",
+      "rating": 4.6,
+      "rating_count": 7
+    },
+    {
+      "id": "fs:253956",
+      "title": "Bubble Pop",
+      "author": "Mafon2",
+      "duration_seconds": 0.223875,
+      "preview_url": "https://cdn.freesound.org/previews/253/253956_1196472-hq.mp3",
+      "downloads": 2098,
+      "page_url": "https://freesound.org/people/Mafon2/sounds/253956/",
+      "license_label": "Creative Commons 0",
+      "description": "Gum bubble popped",
+      "rating": 2.6,
+      "rating_count": 32
+    },
+    {
+      "id": "fs:762781",
+      "title": "BubblePopping",
+      "author": "Sess8it",
+      "duration_seconds": 0.353719,
+      "preview_url": "https://cdn.freesound.org/previews/762/762781_6736069-hq.mp3",
+      "downloads": 1748,
+      "page_url": "https://freesound.org/people/Sess8it/sounds/762781/",
+      "license_label": "Creative Commons 0",
+      "description": "I tried making a sound where a single bubble pops. Hope you find it helpful for any project you'd need it for.",
+      "rating": 4.6,
+      "rating_count": 47
+    },
+    {
+      "id": "fs:669918",
+      "title": "The Best Bubble Pop Sound For Game and UI",
+      "author": "el_boss",
+      "duration_seconds": 0.309478,
+      "preview_url": "https://cdn.freesound.org/previews/669/669918_9129912-hq.mp3",
+      "downloads": 1911,
+      "page_url": "https://freesound.org/people/el_boss/sounds/669918/",
+      "license_label": "Creative Commons 0",
+      "description": "Did a long recording session of bubble pop sounds for game ui and puzzle poppers, and I loved this one! Let me know if it&#x27;s useful to you in the comments!",
+      "rating": 4.9,
+      "rating_count": 46
+    },
+    {
+      "id": "fs:733264",
+      "title": "Bubble_Pop",
+      "author": "arttim",
+      "duration_seconds": 0.149478,
+      "preview_url": "https://cdn.freesound.org/previews/733/733264_15926992-hq.mp3",
+      "downloads": 1838,
+      "page_url": "https://freesound.org/people/arttim/sounds/733264/",
+      "license_label": "Creative Commons 0",
+      "description": "A simple and short sound which sounds like bubble popping.",
+      "rating": 4.9,
+      "rating_count": 42
+    }
+  ]
+}
