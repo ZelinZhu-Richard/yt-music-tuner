@@ -228,3 +228,49 @@ BGM edit used by the film:
 - Segment 1 (shots 0–2): source beats 48 → 64, film beat 0 = source beat 48 (hook 8 beats, brand 4, establish 4). The BGM ducks out with a riser before b64 (the drop is not used here).
 - Segment 2 (shots 6–7): source beats 192 → 208. Film slam 1 = source b192 at shot 6 start.
 - Segment 3 (shot 8): source beats 232 → 248, an 8-frame crossfade splice at the shot 7→8 seam. Slam 2 = source b240 (outro beat 8); the natural decay to b248 is the hold.
+
+---
+
+## Production record (autonomous mode: decisions taken while building)
+
+### Final frame map (30 fps, 1491 f = 49.7 s; src/timing.ts is the source of truth)
+
+| Shot | Frames | Length | Notes |
+|---|---|---|---|
+| S0 hook | 0–110 | 111 f / 3.7 s | 8 beats (BGM source b48–56) |
+| S1 brand open | 111–165 | 55 f | 4 beats |
+| S2 establish | 166–221 | 56 f | 4 beats; BGM ducks out over the last beat, riser into the demo |
+| S3 step-ups | 222–488 | 267 f | take A (song 0:27.x–0:36), real audio |
+| S4 presets | 489–899 | 411 f | takes B1 (0:30–0:37) + B2 (0:53–0:59), seam whip at 692 |
+| S5 karaoke | 900–1046 | 147 f | take C (0:31–0:36) |
+| S6 montage | 1047–1157 | 111 f | slam 1 at 1047 (BGM source b192 drop) |
+| S7 15 styles | 1158–1268 | 111 f | 8 beats |
+| S8 outro | 1269–1490 | 222 f | slam 2 at 1380 (source b240 final hit); still ≥ 1.8 s |
+
+### Deviations from the storyboard above, and why
+
+- **Styleframes skipped.** The product already has a strict design system (Sticker Sheet tokens in panel-styles.js), which the pipeline allows as a reason to skip. Every scene was checked with Remotion stills (and 640 px downscales) instead.
+- **Hook 3.7 s** (user asked 3.0–3.5 s). This is the nearest beat length that still reads. The card's pauses and final hold are compressed. The last line snaps in as a big centred punchline instead of being retyped.
+- **Brand open kept at 4 beats** (user's request), although the card's fallback asks for 6. As a result, R1 stillness is about 20 f instead of a full second. The wordmark is legible for about 37 f.
+- **Step 4 dropped** (+3 st at 1.5×). The plan marked it optional "if the edit runs long".
+- **Double click (+1 ×2).** The capture shows one visible change, so the ripple pair ends on that frame (4 f apart).
+- **Recipe key row for vinyl presets** shows the heard pitch (the panel's own "heard" readout, e.g. +3.9 st for nightcore), with a "vinyl" note.
+- **Montage.** The beats badge says "drums lock to the song", not a BPM, because the real panel shows the default 120 bpm. The card's 1→1.85 whip push is replaced by a ring snap so the toggle stays readable. The end hold is about 14 f because the badges land on beats 4–7 as storyboarded.
+- **Captions and now-playing text at 56 px** (aesthetic rule Q11) instead of the 44–52 px first drafted.
+- **Outro.** The ring → lockup → headline sequence removes an overlap. The mark lands on outro beat 5 (soft slap SFX); slam 2 is the completed lockup.
+
+### Audio record
+
+- **Loudness.** Demo take pieces (split at click frames) are measured with EBU R128 and gained toward −16 LUFS (±6 dB clamp; src/mix.json). Gain ramps finish on the click frame. Take seams use equal-power 8 f crossfades.
+- **BGM.** One gain sets the full-energy seg2 to −16 LUFS. Trims: seg1 +3.5 dB (quiet build), seg3 +0.3 dB.
+- **Output offset (sound-design §4.6).** Pipeline: Remotion 4.0.484, AAC, 48 kHz, mp4, measured 2026-11-26.
+  - Probes: unambiguous keystroke SFX in the no-BGM render read +1.28 f. The BGM kick grid shows a constant +1.26–1.29 f render-introduced lag against the source (other values are detector confusion on frames where an SFX with low-end energy lands).
+  - Compensation is on the audio side: OUTPUT_AUDIO_OFFSET_F = 1.28. BGM is placed 3 f early with a 1.72 f file pre-roll. Demo audio is placed 1 f early. The SFX formula subtracts the constant.
+  - SOURCE_BEAT0 is untouched.
+- **SFX.** 13 Freesound CC0 previews, with manifest and credits in public/audio/sfx/. Cues are derived from SHOTS / beats / click frames and pinned on the source energy peak (src/audio/sfx.ts).
+
+### Data and rights
+
+- **Capture data.** Fresh Chrome for Testing profile: no sign-in, avatar or history. YouTube recommendations are hidden. The only page data on screen is the public video page, cropped to the player.
+- **Footage windows.** 0:27–1:05 only, avoiding 0:47–0:52; the frame-by-frame thumbnail check is in public/capture/thumbs/.
+- **Rights.** The song and footage belong to Netflix / CD PROJEKT RED / Rosa Walton. The user chose this video. The end card credits it and says the extension is not affiliated with YouTube or Netflix.

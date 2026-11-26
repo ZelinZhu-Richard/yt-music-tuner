@@ -89,8 +89,8 @@ DEMO_CLIPS.slice(1).forEach((c) => cues.push(cue(`seam-${c.take}`, DEMO.from + c
   const skip = 46;
   cues.push({ ...c, from: c.from + skip, startFrom: skip });
 }
-cues.push(cue('impact-slam1', SLAMS.slam1, 'fs-755056.mp3', 0.3));
-cues.push(cue('sub-slam1', SLAMS.slam1, 'fs-339437.mp3', 0.3));
+cues.push(cue('impact-slam1', SLAMS.slam1, 'fs-755056.mp3', 0.22)); // trimmed: kick + impact + sub coincide exactly after offset compensation (peak was -0.2 dBTP)
+cues.push(cue('sub-slam1', SLAMS.slam1, 'fs-339437.mp3', 0.16));
 
 // ---- montage: a sticker slap per card on beats 0-3, a pop per badge on beats 4-7 ---------------
 for (let n = 0; n < 4; n++) cues.push(cue(`montage-card-${n}`, SHOTS.s6_montage.from + local.montage(n) + 2, 'fs-67040.mp3', 0.32 - n * 0.03));
