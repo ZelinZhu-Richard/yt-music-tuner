@@ -9,8 +9,11 @@
   // that injected these scripts finds a receiver. Toggles wait for settings.
   let settingsLoaded = null;
   const onMessage = (msg, sender) => {
-    if (!sender || sender.id !== MT.api.runtime.id) return;
-    if (msg && msg.type === 'mt-toggle-panel') settingsLoaded.then(() => MT.panel.toggle());
+    if (MT.retired || !sender || sender.id !== MT.api.runtime.id || !msg) return;
+    if (msg.type === 'mt-toggle-panel') settingsLoaded.then(() => MT.panel.toggle());
+    // sent right after the background injected us: show, never toggle (the
+    // panel may already have opened itself from saved settings)
+    else if (msg.type === 'mt-show-panel') settingsLoaded.then(() => MT.panel.show());
   };
   MT.bindMessages = () => { try { MT.api.runtime.onMessage.addListener(onMessage); } catch { /* dead context */ } };
 
@@ -24,7 +27,8 @@
     // Saved settings change the sound: start the engine on the first user
     // gesture on the page (browsers only allow audio to start after one).
     if (!MT.isNeutral()) {
-      const kick = () => {
+      const kick = (e) => {
+        if (!e.isTrusted) return; // only a real user gesture can start audio
         MT.engine.ensure().catch(() => {});
         window.removeEventListener('pointerdown', kick, true);
         window.removeEventListener('keydown', kick, true);
@@ -59,7 +63,9 @@
         }, 1500);
       };
       pending = job;
-      v.addEventListener('playing', job.onPlaying);
+      // The player may already be playing by the time we notice it.
+      if (!v.paused && v.readyState >= 3) job.onPlaying();
+      else v.addEventListener('playing', job.onPlaying);
     });
     MT.on('drums-running', (on) => { if (!on) cancelPending(); });
 

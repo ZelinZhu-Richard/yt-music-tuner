@@ -1,6 +1,7 @@
 // Downloads the Latin woff2 files for the panel themes' fonts from Google Fonts
 // (all SIL Open Font License) into extension/fonts/, and writes
-// extension/fonts/fonts.json: { "<Family>": [{ file, weight, style, stretch }] }.
+// extension/fonts/fonts.json: { "<Family>": [{ file, weight, style, stretch }] },
+// and each family's OFL.txt into extension/fonts/licenses/.
 // Run: node dev/fetch-fonts.mjs
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -57,3 +58,15 @@ for (const spec of FAMILIES) {
   console.log(family, index[family].length, 'file(s)');
 }
 writeFileSync(new URL('fonts.json', out), JSON.stringify(index, null, 1));
+
+// The SIL OFL asks that each font's copyright notice and licence travel with it:
+// fetch the OFL.txt that ships with every family in the google/fonts repository.
+const lic = new URL('licenses/', out);
+mkdirSync(lic, { recursive: true });
+for (const family of Object.keys(index)) {
+  const dir = family.toLowerCase().replace(/\s+/g, '');
+  const res = await fetch(`https://raw.githubusercontent.com/google/fonts/main/ofl/${dir}/OFL.txt`);
+  if (!res.ok) { console.warn('no licence found for', family, res.status); continue; }
+  writeFileSync(new URL(`${family.replace(/\s+/g, '')}-OFL.txt`, lic), await res.text());
+}
+console.log('licences written to', lic.pathname);

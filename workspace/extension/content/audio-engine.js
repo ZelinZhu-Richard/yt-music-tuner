@@ -33,19 +33,7 @@
   }
 
   async function loadWorklet(ctx) {
-    const url = MT.assetURL('worklets/mt-processors.js');
-    try {
-      await ctx.audioWorklet.addModule(url);
-    } catch (e1) {
-      // Fallback: load the module source through a Blob URL.
-      const code = await (await fetch(url)).text();
-      const blobURL = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
-      try {
-        await ctx.audioWorklet.addModule(blobURL);
-      } finally {
-        URL.revokeObjectURL(blobURL);
-      }
-    }
+    await ctx.audioWorklet.addModule(MT.assetURL('worklets/mt-processors.js'));
   }
 
   async function init() {
@@ -119,6 +107,7 @@
   }
 
   E.ensure = () => {
+    if (MT.retired) return Promise.reject(new Error('retired'));
     if (!initPromise) {
       initPromise = init().catch((e) => {
         MT.warn('engine init failed', e);
@@ -142,7 +131,7 @@
       try {
         src = E.ctx.createMediaElementSource(video);
       } catch (e) {
-        setStatus('error', 'This video is already connected to another audio processor. Reload the page and try again.');
+        setStatus('error', 'Reload this tab to use Music Tuner here (an earlier copy, e.g. from before an update, still holds this video\'s sound).');
         MT.warn(e);
         return;
       }
@@ -159,9 +148,9 @@
     try { src.disconnect(); } catch { /* not connected yet */ }
     src.connect(E.input);
     current = src;
-    if (E.video !== video) weSetRate = false;
     E.video = video;
-    applyTune();
+    applyTune(); // also hands a previous player its own speed back
+    applyFx();   // echo timing follows the new player's speed
     if (E.status === 'error') setStatus('running', null);
   };
 
@@ -172,23 +161,30 @@
     return MT.state.enabled ? Math.pow(2, (t.semitones + t.cents / 100) / 12) : 1;
   };
 
-  // Speed ownership: the extension sets playbackRate only while the user has
-  // chosen a non-1x speed or vinyl mode here. When that ends it hands the rate
-  // back once (to 1x). Otherwise YouTube's own speed menu is left alone.
-  let weSetRate = false;
+  // Speed ownership: the extension sets playbackRate / preservesPitch only while
+  // the user has chosen a non-1x speed or vinyl mode here. On taking over it
+  // remembers the player's own values and puts exactly those back on release
+  // (or when a different player takes over). Otherwise YouTube's speed is left alone.
+  let owned = null; // { el, rate, pp }
+  function releaseRate() {
+    if (!owned) return;
+    const { el, rate, pp } = owned;
+    owned = null;
+    try {
+      el.preservesPitch = pp;
+      if (Math.abs(el.playbackRate - rate) > 0.001) el.playbackRate = rate;
+    } catch { /* element gone */ }
+  }
   function enforceRate() {
     const v = E.video;
     if (!v || E.rateOverride) return;
+    if (!ownsRate()) return releaseRate();
+    if (owned && owned.el !== v) releaseRate();
+    if (!owned) owned = { el: v, rate: v.playbackRate, pp: v.preservesPitch };
     const t = MT.state.tune;
-    const pp = !(MT.state.enabled && t.turntable);
+    const pp = !t.turntable;
     if (v.preservesPitch !== pp) v.preservesPitch = pp;
-    if (ownsRate()) {
-      if (Math.abs(v.playbackRate - t.speed) > 0.001) v.playbackRate = t.speed;
-      weSetRate = true;
-    } else if (weSetRate) {
-      weSetRate = false;
-      if (Math.abs(v.playbackRate - 1) > 0.001) v.playbackRate = 1;
-    }
+    if (Math.abs(v.playbackRate - t.speed) > 0.001) v.playbackRate = t.speed;
   }
 
   function applyTune() {
@@ -218,7 +214,7 @@
     const on = MT.state.enabled;
     const now = E.ctx.currentTime;
     for (const [g, v] of [[E.chainGain.gain, on ? 1 : 0], [E.bypassGain.gain, on ? 0 : 1]]) {
-      g.cancelScheduledValues(now); // drop pending ramps (e.g. the Rewind pad's duck)
+      g.cancelScheduledValues(now); // drop any ramp still pending from a previous toggle
       g.setValueAtTime(g.value, now);
       g.setTargetAtTime(v, now, 0.02);
     }
@@ -246,6 +242,24 @@
     else if (path === 'drums.bpm') applyFx();
   }
 
+  // Retired (superseded after an extension update): original sound, nothing ours left running.
+  MT.on('retire', () => {
+    if (MT.drums) MT.drums.stop();
+    if (!E.ready) return;
+    const now = E.ctx.currentTime;
+    for (const [g, v] of [[E.chainGain.gain, 0], [E.bypassGain.gain, 1], [E.drumBus.gain, 0], [E.padBus.gain, 0]]) {
+      g.cancelScheduledValues(now);
+      g.setValueAtTime(g.value, now);
+      g.setTargetAtTime(v, now, 0.02);
+    }
+    if (E.workletOK) {
+      E.pitch.port.postMessage({ ratio: 1 });
+      E.vocal.port.postMessage({ on: false });
+    }
+    E.rateOverride = false;
+    releaseRate();
+  });
+
   // Extra delay (seconds) the song gets from the worklets, so drums can line up.
   E.songLatency = () => {
     if (!E.ready || !E.workletOK || !MT.state.enabled) return 0;
@@ -270,7 +284,10 @@
   E.record = (seconds) => new Promise((resolve, reject) => {
     const v = E.video;
     if (!E.ready || !v) return reject(new Error('No video'));
+    if (v !== MT.video) return reject(new Error('The player changed; try again'));
     if (v.paused) return reject(new Error('Play the video first'));
+    // A seek or stall already in progress fired its event before we listened.
+    if (v.seeking || v.readyState < 3) return reject(new Error('Wait until the video is playing smoothly'));
     const ctx = E.ctx;
     const sr = ctx.sampleRate;
     const need = Math.round(seconds * sr);
@@ -288,15 +305,21 @@
       if (E.capture) { E.capture.port.postMessage({ armed: false }); E.capture.port.onmessage = null; }
       if (sp) { try { E.input.disconnect(sp); sp.disconnect(); } catch { /* ignore */ } }
     };
-    const onAbort = (ev) => { if (done) return; cleanup(); reject(new Error(`Detection stopped (${ev.type})`)); };
+    const onAbort = (ev) => {
+      if (done) return;
+      cleanup();
+      buf.fill(0); // nothing of a spoiled recording is kept
+      reject(new Error(`Detection stopped (${ev.type})`));
+    };
     const onData = (chunk) => {
       if (done) return;
       const take = Math.min(chunk.length, need - n);
       buf.set(take === chunk.length ? chunk : chunk.subarray(0, take), n);
+      chunk.fill(0);
       n += take;
       if (n >= need) { cleanup(); resolve({ samples: buf, sampleRate: sr, mediaStart, rate }); }
     };
-    const timer = setTimeout(() => { if (!done) { cleanup(); reject(new Error('Timed out')); } }, seconds * 3000 + 2000);
+    const timer = setTimeout(() => { if (!done) { cleanup(); buf.fill(0); reject(new Error('Timed out')); } }, seconds * 3000 + 2000);
     // Anything that breaks the media-time ↔ audio mapping spoils the capture.
     for (const ev of ABORT_EVENTS) v.addEventListener(ev, onAbort);
     const offVideo = MT.on('video', () => onAbort({ type: 'video changed' }));

@@ -140,8 +140,8 @@
   // Vinyl brake: slow the actual record to a stop, then pause.
   function vinylStop(ctx, out, t) {
     const v = MT.video;
-    if (!v || v.paused) return;
     const eng = E();
+    if (!v || v.paused || eng.rateOverride) return; // one brake at a time
     eng.rateOverride = true;
     const startRate = v.playbackRate;
     const pp = v.preservesPitch;
@@ -225,10 +225,12 @@
   };
   window.addEventListener('keydown', (e) => {
     // Only real key presses, only while the panel is open, never while composing text.
-    if (!e.isTrusted || !MT.state.pads.keys || !(MT.panel && MT.panel.isOpen())) return;
+    if (MT.retired || !e.isTrusted || !MT.state.pads.keys || !(MT.panel && MT.panel.isOpen())) return;
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.isComposing) return;
     const path = e.composedPath ? e.composedPath() : [e.target];
     if (path.some(isEditable)) return;
+    // The panel's shadow root is closed, so its focused control isn't in the path.
+    if (MT.panel.focusIsEditable && MT.panel.focusIsEditable()) return;
     const pad = PADS.find((p) => p.key === e.key.toLowerCase());
     if (!pad) return;
     e.preventDefault();

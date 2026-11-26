@@ -395,6 +395,7 @@ class CaptureProcessor extends Base {
     this.n = 0;
     this.port.onmessage = (e) => {
       this.armed = !!(e.data && e.data.armed);
+      this.buf.fill(0); // drop any partial chunk on arm and disarm
       this.n = 0;
     };
   }

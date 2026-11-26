@@ -582,6 +582,14 @@
     meterRaf = requestAnimationFrame(meterLoop);
   }
 
+  MT.on('retire', () => {
+    if (meterRaf) cancelAnimationFrame(meterRaf);
+    meterRaf = 0;
+    document.removeEventListener('fullscreenchange', reparent);
+    if (host) host.remove();
+    host = null;
+  });
+
   MT.panel = {
     isOpen: () => !!host && host.style.display !== 'none',
     show() {
@@ -597,6 +605,10 @@
       if (MT.state.ui.open) MT.set('ui.open', false);
     },
     toggle() { (this.isOpen() ? this.hide() : this.show()); },
+    focusIsEditable() {
+      const a = root && root.activeElement;
+      return !!a && (a.tagName === 'INPUT' || a.tagName === 'SELECT' || a.tagName === 'TEXTAREA');
+    },
     status: setStatus,
   };
 })();

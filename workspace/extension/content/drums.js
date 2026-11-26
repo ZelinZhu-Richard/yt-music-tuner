@@ -183,32 +183,57 @@
 
   // Voices are scheduled ahead of time; route them through a per-run bus so a
   // stop, seek or tempo change can silence everything still queued.
-  let voiceBus = null;
+  // Each scheduled step plays through its own small gain node. A stop, seek or
+  // tempo change disconnects only the steps that haven't started yet, so hits
+  // already ringing (808 tails, open hats) are not cut off.
+  const queued = []; // { g, when } in scheduling order
   const uiTimers = new Set();
-  function bus() {
-    if (!voiceBus) { voiceBus = MT.engine.ctx.createGain(); voiceBus.connect(MT.engine.drumBus); }
-    return voiceBus;
+  function stepOut(when) {
+    const ctx = MT.engine.ctx;
+    const g = ctx.createGain();
+    g.connect(MT.engine.drumBus);
+    queued.push({ g, when });
+    const now = ctx.currentTime;
+    while (queued.length && queued[0].when < now - 2) { // long finished: release the node
+      try { queued.shift().g.disconnect(); } catch { /* ignore */ }
+    }
+    return g;
   }
   function flushQueued() {
-    if (voiceBus) {
-      const old = voiceBus;
-      voiceBus = null;
-      const t = MT.engine.ctx.currentTime;
-      old.gain.setTargetAtTime(0, t, 0.005);
-      setTimeout(() => { try { old.disconnect(); } catch { /* ignore */ } }, 60);
+    const now = MT.engine.ctx.currentTime;
+    for (let i = queued.length - 1; i >= 0; i--) {
+      if (queued[i].when > now + 0.003) {
+        try { queued[i].g.disconnect(); } catch { /* ignore */ }
+        queued.splice(i, 1);
+      }
     }
     for (const id of uiTimers) clearTimeout(id);
     uiTimers.clear();
+    // queued sidechain ducks belong to the dropped hits too
+    const g = MT.engine.songGain && MT.engine.songGain.gain;
+    if (g) {
+      const t = MT.engine.ctx.currentTime;
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(g.value, t);
+      g.setTargetAtTime(1, t, 0.02);
+    }
+  }
+  // Forget the scheduler position and everything queued for it.
+  function rebase() {
+    if (MT.engine.ready) flushQueued();
+    lastStep = null;
   }
 
   function playStep(n, when) {
     const g = D.grid();
     const s = ((n % 16) + 16) % 16;
+    let out = null;
     for (const t of TRACKS) {
       const c = g[t.id][s];
       if (c === 'x' || c === 'o') {
         const vel = c === 'x' ? 1 : 0.45;
-        VOICES[t.id](MT.engine.ctx, bus(), when, vel);
+        if (!out) out = stepOut(when);
+        VOICES[t.id](MT.engine.ctx, out, when, vel);
         if (t.id === 'kick' && MT.state.drums.pump) pump(when);
       }
     }
@@ -246,7 +271,7 @@
     const E = MT.engine;
     const v = MT.video;
     const now = E.ctx.currentTime;
-    if (!v || v.paused || v.seeking) { clock = null; lastStep = null; return; }
+    if (!v || v.paused || v.seeking) { clock = null; if (lastStep != null) rebase(); return; }
     const { m, jumped } = mediaNow(v, now);
     const rate = v.playbackRate;
     if (MT.runtime.anchor == null) MT.set('runtime.anchor', m + 0.05 * rate);
@@ -257,7 +282,7 @@
     const toCtx = (mt) => now + (mt - m) / rate + lat;
     const first = Math.ceil((m - anchor) / len - 1e-9);
     if (jumped || lastStep == null || lastStep < first - 1 || lastStep > first + 64) {
-      if (lastStep != null) flushQueued(); // seek or rebase: drop hits queued for the old position
+      if (lastStep != null) flushQueued(); // seek: drop hits queued for the old position
       lastStep = first - 1;
     }
     const horizon = m + LOOKAHEAD * rate;
@@ -327,6 +352,6 @@
     }
   });
   // Re-sync after a seek or grid change.
-  MT.on('change:runtime.anchor', () => { lastStep = null; });
-  MT.on('change:drums.bpm', () => { lastStep = null; });
+  MT.on('change:runtime.anchor', rebase);
+  MT.on('change:drums.bpm', rebase);
 })();

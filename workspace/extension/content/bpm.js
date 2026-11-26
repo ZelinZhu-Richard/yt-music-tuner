@@ -42,16 +42,18 @@
   }
 
   // Spectral-flux onset envelope.
-  function onsetEnvelope(x, sr, N = 1024, H = 512) {
+  // weightSr: the real sample rate, so the low-frequency weighting follows the
+  // sound's actual pitch even when timing is analysed in media time.
+  function onsetEnvelope(x, sr, N = 1024, H = 512, weightSr = sr) {
     const frames = Math.max(0, Math.floor((x.length - N) / H));
-    const maxBin = Math.min(N / 2, Math.round(8000 / (sr / N)));
+    const maxBin = Math.min(N / 2, Math.round(8000 / (weightSr / N)));
     const win = new Float64Array(N);
     for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N);
     const re = new Float64Array(N), im = new Float64Array(N);
     const prev = new Float64Array(maxBin);
     const env = new Float64Array(frames);
     // favour low frequencies (kick, snare body) over hi-hat noise
-    const binHz = sr / N;
+    const binHz = weightSr / N;
     const wt = new Float64Array(maxBin);
     for (let k = 0; k < maxBin; k++) wt[k] = 1 / (1 + (k * binHz) / 400);
     for (let f = 0; f < frames; f++) {
@@ -107,9 +109,18 @@
     return { score: best, phase: bestPhase };
   }
 
+  // x: mono audio captured while the video played at `opts.rate`.
+  // Analysis runs in media time: treating the capture as if its sample rate
+  // were sr / rate, with an analysis window scaled to match, makes a song
+  // played at 2x look exactly like the same song at 1x. The returned bpm and
+  // offset are in the song's own (1x, media-time) units.
   function detect(x, sr, opts = {}) {
+    const rate = Math.min(4, Math.max(0.25, opts.rate || 1));
     const minBPM = opts.min || 70, maxBPM = opts.max || 180, center = opts.center || 120;
-    const { env, fps, frameOffset } = onsetEnvelope(x, sr);
+    const mediaSr = sr / rate;
+    const N = Math.min(4096, Math.max(256, Math.pow(2, Math.round(Math.log2(1024 / rate)))));
+    // hop chosen so frames per media-second match the 1x analysis exactly
+    const { env, fps, frameOffset } = onsetEnvelope(x, mediaSr, N, Math.max(32, Math.round(512 / rate)), sr);
     if (env.length < fps * 3) return null;
     const prior = (bpm) => 0.9 + 0.1 * Math.exp(-0.5 * Math.pow(Math.log2(bpm / center), 2));
     // coarse: comb score over the whole range (handles fractional periods)
@@ -134,9 +145,10 @@
       if (b < minBPM || b > maxBPM) continue;
       const alt = refine(b);
       // A faster tempo with a reasonably strong comb is the true pulse (a
-      // backbeat snare scores ~0.8 here; off-beat hats of a slower song ~0.65);
+      // backbeat snare scores 0.72-0.81 here at 0.5x-2x; off-beat hats of a
+      // slower song 0.63-0.65);
       // a slower one must be clearly stronger to win.
-      const need = f > 1 ? 0.75 : 1.15;
+      const need = f > 1 ? 0.69 : 1.15;
       if (alt.score >= best.score * need) best = alt;
     }
     // Precise: find the onset peak near each predicted beat (sub-frame, by
@@ -189,8 +201,9 @@
   T.anchor = () => MT.runtime.anchor;
 
   T.setBPM = (bpm, source = 'manual') => {
-    MT.set('drums.bpm', Math.round(MT.clamp(bpm, 40, 250) * 100) / 100);
+    // source first: whether drums.bpm is saved depends on where it came from
     MT.set('runtime.bpmSource', source);
+    MT.set('drums.bpm', Math.round(MT.clamp(bpm, 40, 250) * 100) / 100);
   };
 
   // Media time the listener is hearing right now (song audio is delayed by the
@@ -224,12 +237,16 @@
       // At slower speeds the same beats take longer: record enough of them.
       const rate = MT.clamp(T.rate(), 0.25, 2.5);
       const rec = await MT.engine.record(MT.clamp(8 / rate, 6, 20));
-      // The captured audio runs at `rate`, so search 70–180 BPM of the song itself.
-      const r = detect(rec.samples, rec.sampleRate, { min: 70 * rec.rate, max: 180 * rec.rate, center: 120 * rec.rate });
-      rec.samples.fill(0); // drop the recording as soon as it is analysed
+      // The captured audio runs at rec.rate; detect() works in the song's own time.
+      let r;
+      try {
+        r = detect(rec.samples, rec.sampleRate, { rate: rec.rate });
+      } finally {
+        rec.samples.fill(0); // drop the recording as soon as it is analysed
+      }
       if (!r || r.confidence < 1.3) throw new Error('No steady beat found');
-      T.setBPM(r.bpm / rec.rate, 'detected');
-      MT.set('runtime.anchor', rec.mediaStart + r.offset * rec.rate);
+      T.setBPM(r.bpm, 'detected');
+      MT.set('runtime.anchor', rec.mediaStart + r.offset);
       return r;
     } finally {
       MT.set('runtime.detecting', false);

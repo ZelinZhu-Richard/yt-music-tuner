@@ -13,10 +13,11 @@ const { detect } = sandbox.window.MusicTuner.bpmCore;
 let seed = 1;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
 
-function drumLoop(bpm, seconds, sr, firstBeat) {
+function drumLoop(bpm, seconds, sr, firstBeat, dscale = 1) {
   const x = new Float32Array(Math.round(seconds * sr));
   const beat = 60 / bpm;
   const hit = (t, amp, decay, tone) => {
+    decay *= dscale;
     const s0 = Math.round(t * sr);
     for (let i = 0; i < sr * 0.25 && s0 + i < x.length; i++) {
       if (s0 + i < 0) continue;
@@ -52,15 +53,22 @@ test('returns null for very short input', () => {
   assert.equal(detect(new Float32Array(1000), 44100), null);
 });
 
-// Detection runs on audio captured while the video plays at `rate`; the search
-// range is scaled the same way, so the song's own tempo comes back.
-for (const rate of [0.5, 0.75, 1.5, 2]) {
-  test(`detects a 120 BPM song played at ${rate}x`, () => {
-    const sr = 48000;
-    const heard = 120 * rate; // beats per real second
-    const x = drumLoop(heard, Math.max(8, 8 / rate), sr, 0.05);
-    const r = detect(x, sr, { min: 70 * rate, max: 180 * rate, center: 120 * rate });
-    assert.ok(r, 'no result');
-    assert.ok(Math.abs(r.bpm / rate - 120) < 0.3, `got ${(r.bpm / rate).toFixed(2)} at 1x`);
-  });
+// Detection runs on audio captured while the video plays at `rate`. A song
+// played faster is the same song in less real time: beats AND drum decays are
+// compressed by `rate`. detect() is told the rate and reports the song's own
+// tempo. Capture lengths match the extension: clamp(8 / rate, 6, 20) seconds.
+function playedAt(song, rate, sr) {
+  const secs = Math.min(20, Math.max(6, 8 / rate));
+  return drumLoop(song * rate, secs, sr, 0.05 / rate, 1 / rate);
+}
+for (const song of [90, 120, 150, 174, 180]) {
+  for (const rate of [0.5, 0.75, 1, 1.33, 1.75, 2]) {
+    test(`detects a ${song} BPM song played at ${rate}x`, () => {
+      seed = 1;
+      const sr = 48000;
+      const r = detect(playedAt(song, rate, sr), sr, { rate });
+      assert.ok(r, 'no result');
+      assert.ok(Math.abs(r.bpm - song) < 0.5, `got ${r.bpm}`);
+    });
+  }
 }

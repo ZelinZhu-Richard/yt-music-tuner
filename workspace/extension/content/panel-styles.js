@@ -293,8 +293,13 @@
     },
   ];
 
-  const FONT_PREFIX = 'f' + Math.random().toString(36).slice(2, 8);
-  MT.fontFamily = (name) => `${FONT_PREFIX} ${name}`;
+  // Opaque per-page aliases: document.fonts shows e.g. "k3f9a2 4", not the family name.
+  const FONT_PREFIX = 'k' + Math.random().toString(36).slice(2, 8);
+  const aliases = new Map();
+  MT.fontFamily = (name) => {
+    if (!aliases.has(name)) aliases.set(name, `${FONT_PREFIX} ${aliases.size + 1}`);
+    return aliases.get(name);
+  };
   MT.THEMES = THEMES;
   MT.DEFAULT_THEME = 'sticker';
   MT.themeById = (id) => THEMES.find((t) => t.id === id) || THEMES[0];

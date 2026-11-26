@@ -6,17 +6,13 @@
   const liveApi = typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.id ? chrome : null;
   const old = window.MusicTuner;
   if (old && old.modules) {
-    // Already injected. If the extension was reloaded, the old instance's
-    // chrome.* handle is dead: hand it the fresh one and re-register messaging.
-    if (liveApi && typeof old.alive === 'function' && !old.alive()) {
-      old.api = liveApi;
-      if (old.bindMessages) old.bindMessages();
-    }
-    return;
+    if (typeof old.alive === 'function' && old.alive()) return; // a live copy is already here
+    // A copy from before an extension reload/update still runs here: retire it.
+    try { if (old.retire) old.retire(); } catch { /* ignore */ }
   }
   const MT = (window.MusicTuner = { modules: { core: true } });
+  MT.hadPredecessor = !!(old && old.modules);
 
-  // chrome.* handle; replaced in place if the extension is reloaded (see above).
   MT.api = liveApi;
   MT.hasChrome = !!liveApi;
   MT.alive = () => { try { return !!(MT.api && MT.api.runtime && MT.api.runtime.id); } catch { return false; } };
@@ -80,7 +76,7 @@
     MT.emit('change:' + path, value);
     if (keys.length > 1) MT.emit('change:' + keys[0], MT.state[keys[0]], path);
     MT.emit('change', path, value);
-    if (opts.save !== false && keys[0] !== 'runtime') MT.saveSoon(keys[0]);
+    if (opts.save !== false && keys[0] !== 'runtime') MT.saveSoon(path);
   };
 
   const ATOMIC = new Set(['drums.grid']);
@@ -122,38 +118,59 @@
       if (MT.hasChrome) saved = (await MT.api.storage.local.get(KEY))[KEY];
       else saved = JSON.parse(localStorage.getItem(KEY) || 'null');
     } catch (e) { MT.warn('could not load settings', e); }
+    if (saved && saved.v !== STORE_VERSION) {
+      // Records from before 0.2.1 may hold session-only values: drop them once.
+      saved = MT.clone(saved);
+      if (saved.drums) { delete saved.drums.bpm; delete saved.drums.on; }
+      if (saved.pads) delete saved.pads.keys;
+      delete saved.runtime;
+      saved.v = STORE_VERSION;
+      try {
+        if (MT.hasChrome) await MT.api.storage.local.set({ [KEY]: saved });
+        else localStorage.setItem(KEY, JSON.stringify(saved));
+      } catch { /* ignore */ }
+    }
     if (saved) merge(MT.state, saved);
     MT.state.drums.on = false; // drums never auto-start
     MT.state.pads.keys = false; // keyboard pads are opt-in per session
   };
 
-  // Settings that are per-session only and never stored.
-  const EPHEMERAL = { drums: ['on'], pads: ['keys'] };
+  // Values that are per-session only and never stored.
+  const EPHEMERAL = new Set(['drums.on', 'pads.keys']);
   // A detected tempo describes one song; only a tempo the user set is kept.
   const keepBpm = () => MT.state.runtime.bpmSource === 'manual' || MT.state.runtime.bpmSource === 'tap';
+  const STORE_VERSION = 2;
   let saveTimer = null;
-  const dirty = new Set();
-  MT.saveSoon = (section) => {
-    if (section) dirty.add(section);
+  const dirty = new Set(); // dotted paths this tab changed since the last save
+  const setPath = (obj, path, value) => {
+    const ks = path.split('.');
+    let o = obj;
+    for (let i = 0; i < ks.length - 1; i++) {
+      if (!isPlain(o[ks[i]])) o[ks[i]] = {};
+      o = o[ks[i]];
+    }
+    o[ks[ks.length - 1]] = value;
+  };
+  MT.saveSoon = (path) => {
+    if (path && !EPHEMERAL.has(path) && !(path === 'drums.bpm' && !keepBpm())) dirty.add(path);
+    if (!dirty.size) return;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(async () => {
-      const sections = [...dirty];
+      const paths = [...dirty];
       dirty.clear();
       try {
         let stored = {};
         if (MT.hasChrome) stored = (await MT.api.storage.local.get(KEY))[KEY] || {};
         else stored = JSON.parse(localStorage.getItem(KEY) || '{}');
-        // write only the sections this tab changed, so other tabs' changes survive
-        for (const sec of sections) {
-          const v = MT.clone(MT.state[sec]);
-          if (v && typeof v === 'object') for (const k of EPHEMERAL[sec] || []) delete v[k];
-          if (sec === 'drums' && !keepBpm()) { if (stored.drums && 'bpm' in stored.drums) v.bpm = stored.drums.bpm; else delete v.bpm; }
-          stored[sec] = v;
-        }
+        // Write only the exact values this tab changed, so other tabs' changes survive.
+        for (const p of paths) setPath(stored, p, MT.clone(MT.get(p) ?? null));
         delete stored.runtime;
+        stored.v = STORE_VERSION;
         if (MT.hasChrome) await MT.api.storage.local.set({ [KEY]: stored });
         else localStorage.setItem(KEY, JSON.stringify(stored));
-      } catch { /* extension reloaded: context invalidated */ }
+      } catch {
+        for (const p of paths) dirty.add(p); // keep them for the next save
+      }
     }, 400);
   };
 
@@ -170,7 +187,7 @@
     if (bound.has(v)) return;
     bound.add(v);
     // A new source on the element means a new song (or an ad).
-    v.addEventListener('emptied', () => MT.emit('track-change', v));
+    v.addEventListener('emptied', () => { if (v === MT.video) MT.emit('track-change', v); });
     v.addEventListener('loadedmetadata', () => MT.emit('media-loaded', v));
   }
 
@@ -186,9 +203,24 @@
     return MT.video;
   };
 
+  // After an extension reload or update this copy loses its chrome.* connection
+  // and a fresh copy takes over. The old one then steps aside: it puts the
+  // original sound back, stops everything it scheduled and removes its panel.
+  let watchTimer = 0;
+  MT.retired = false;
+  MT.retire = () => {
+    if (MT.retired) return;
+    MT.retired = true;
+    clearInterval(watchTimer);
+    MT.emit('retire');
+  };
+
   MT.startVideoWatch = () => {
     MT.checkVideo();
-    setInterval(MT.checkVideo, 1000);
+    watchTimer = setInterval(() => {
+      if (MT.hasChrome && !MT.alive()) return MT.retire();
+      MT.checkVideo();
+    }, 1000);
     document.addEventListener('yt-navigate-finish', () => {
       MT.checkVideo();
       MT.emit('navigate');
