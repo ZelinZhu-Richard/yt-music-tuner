@@ -225,12 +225,23 @@ async function park(page, panelBox) {
 let exposed = false;
 async function setupRecorder(page) {
   if (!exposed) {
+    // These bindings are reachable by any script on the page (YouTube), so the page never chooses a path:
+    // take names and extensions come from a fixed allowlist, and the resolved path must stay inside RAW.
+    const TAKES = new Set(['A', 'B1', 'B2', 'C', 'probe0', 'probe2']);
+    const EXTS = new Set(['mp4', 'webm']);
     const files = {};
-    await page.exposeFunction('__mtChunk', (take, b64) => appendFileSync(files[take], Buffer.from(b64, 'base64')));
+    await page.exposeFunction('__mtChunk', (take, b64) => {
+      if (typeof take !== 'string' || !files[take] || typeof b64 !== 'string') return false;
+      appendFileSync(files[take], Buffer.from(b64, 'base64'));
+      return true;
+    });
     await page.exposeFunction('__mtFile', (take, ext) => {
-      files[take] = join(RAW, `${take}.${ext}`);
-      writeFileSync(files[take], Buffer.alloc(0));
-      return files[take];
+      if (!TAKES.has(take) || !EXTS.has(ext)) throw new Error('rejected recording target');
+      const p = resolve(RAW, `${take}.${ext}`);
+      if (dirname(p) !== resolve(RAW)) throw new Error('rejected recording path');
+      files[take] = p;
+      writeFileSync(p, Buffer.alloc(0));
+      return true;
     });
     exposed = true;
   }
