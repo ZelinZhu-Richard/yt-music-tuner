@@ -13,6 +13,7 @@ import numpy as np
 from scipy.signal import butter, sosfiltfilt, hilbert
 
 video, probes_path = sys.argv[1], sys.argv[2]
+nobgm = sys.argv[3] if len(sys.argv) > 3 else None  # offset probes run on the no-BGM render (clean SFX)
 P = json.load(open(probes_path))
 SR = 48000
 
@@ -23,14 +24,16 @@ def load(path, mono=True):
 y = load(video)
 out = {}
 
-# 1. output offset
+# 1. output offset (probe only cues with no same-sample neighbour within 8 f: unambiguous correlation)
 offs = []
-for p in P['sfx']:
+yo = load(nobgm) if nobgm else y
+probes = [p for i, p in enumerate(P['sfx']) if all(not (q['src'] == p['src'] and 0 < abs(q['from'] - p['from']) < 8) for q in P['sfx'])]
+for p in probes:
     s = load('public/' + p['src'])
     s = s[: int(0.25 * SR)]
     designed = p['from'] / 30  # Sequence start of the sample (seconds)
     a, b = int((designed - 0.15) * SR), int((designed + 0.25) * SR)
-    seg = y[max(0, a): b + len(s)]
+    seg = yo[max(0, a): b + len(s)]
     if len(seg) < len(s) + 10: continue
     c = np.correlate(seg - seg.mean(), s - s.mean(), mode='valid')
     norm = np.sqrt(np.convolve(seg ** 2, np.ones(len(s)), 'valid') * np.sum(s ** 2)) + 1e-12
@@ -38,6 +41,7 @@ for p in P['sfx']:
     found = (max(0, a) + k) / SR
     offs.append(dict(id=p.get('id'), lag_ms=round((found - designed) * 1000, 1), corr=round(float((c / norm)[k]), 3)))
 out['output_offset_probes'] = offs
+# after compensation the residual lag should be ~0 (audio placed OUTPUT_AUDIO_OFFSET_F early)
 good = [o['lag_ms'] for o in offs if o['corr'] > 0.5]
 out['output_offset_ms'] = round(float(np.median(good)), 1) if good else None
 

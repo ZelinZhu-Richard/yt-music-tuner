@@ -4,10 +4,19 @@
   {
    "take": "A",
    "from": 37,
-   "to": 109,
-   "lufs": -23.8,
-   "tp": -9.8,
+   "to": 98,
+   "lufs": -27.6,
+   "tp": -11.3,
    "gainDb": 6
+  },
+  {
+   "take": "A",
+   "from": 98,
+   "to": 109,
+   "lufs": null,
+   "tp": -9.8,
+   "gainDb": 2.1,
+   "note": "short piece: gain of the next piece"
   },
   {
    "take": "A",
@@ -92,8 +101,8 @@
  ],
  "bgm": {
   "bgm-seg1": {
-   "lufs": -12.8,
-   "tp": 0.2,
+   "lufs": -12.9,
+   "tp": 0.0,
    "gainDb": -6.4
   },
   "bgm-seg2": {
@@ -103,7 +112,7 @@
   },
   "bgm-seg3": {
    "lufs": -11.5,
-   "tp": 0.2,
+   "tp": 0.0,
    "gainDb": -6.4
   }
  }

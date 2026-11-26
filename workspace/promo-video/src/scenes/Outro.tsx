@@ -28,7 +28,7 @@ import { local } from '../timing';
 export const OUTRO_DEFAULTS = {
   wordmark: 'music tuner',
   headline: 'any song. your version.',
-  storePill: 'free on the chrome web store',
+  storePill: 'free chrome extension', // store listing not live yet; switch to 'free on the chrome web store' once it is
   privacy: 'runs 100% locally in your browser',
   credit:
     'song: “I Really Want to Stay At Your House” — Rosa Walton · Cyberpunk: Edgerunners (Netflix) · not affiliated with YouTube or Netflix',
@@ -40,7 +40,7 @@ export const OUTRO_DEFAULTS = {
   headlineSize: 96, // px
   storePillSize: 40, // px
   privacySize: 34, // px
-  creditSize: 20, // px
+  creditSize: 23, // px (final review: ≥ 22 px)
   lockY: 90, // design px (x4 = 360 px): lockup centre line
   headlineY: 562, // px, centre
   storePillY: 702, // px, centre

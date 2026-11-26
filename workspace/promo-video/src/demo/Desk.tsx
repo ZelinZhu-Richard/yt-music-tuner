@@ -78,8 +78,7 @@ export const Desk: React.FC<{
             <VideoCrop take={c.take} startFrom={c.srcFrom} src={SRC.player} dest={DEST.player} radius={24} />
             {playerFx?.({ take: c.take, startFrom: c.srcFrom, clipFrom: c.from - base })}
           </div>
-          <div style={{ position: 'absolute', left: DEST.panel.x, top: DEST.panel.y, width: DEST.panel.w, height: DEST.panel.h, borderRadius: SRC.panelRadius * DEST.panelScale, ...CARD_STYLE, background: C.paper }} />
-          <VideoCrop take={c.take} startFrom={c.srcFrom} src={SRC.panel} dest={DEST.panel} radius={SRC.panelRadius * DEST.panelScale} />
+          <PanelSticker take={c.take} startFrom={c.srcFrom} clipFrom={c.from} />
         </Sequence>
       ))}
       {children}
@@ -88,3 +87,22 @@ export const Desk: React.FC<{
 };
 
 export { PLAYER_S };
+
+// The karaoke page is shorter than the tune page: once take C's karaoke tab lights up, the real panel ends
+// at capture y ≈ 998 (measured on public/capture/C.mp4), so the sticker follows it instead of showing an
+// empty band (final review). The panel repaints in one frame, so the sticker switches on that frame too.
+const KARAOKE_PANEL_BOTTOM = 998;
+const PanelSticker: React.FC<{ take: string; startFrom: number; clipFrom: number }> = ({ take, startFrom, clipFrom }) => {
+  const f = useCurrentFrame();
+  const tab = CLICKS.find((k) => k.take === 'C' && k.label === 'Karaoke tab');
+  const short = take === 'C' && tab != null && clipFrom + f >= tab.demoF;
+  const srcRect = short ? { ...SRC.panel, h: KARAOKE_PANEL_BOTTOM - SRC.panel.y } : SRC.panel;
+  const dest = { ...DEST.panel, h: srcRect.h * DEST.panelScale };
+  const r = SRC.panelRadius * DEST.panelScale;
+  return (
+    <>
+      <div style={{ position: 'absolute', left: dest.x, top: dest.y, width: dest.w, height: dest.h, borderRadius: r, ...CARD_STYLE, background: C.paper }} />
+      <VideoCrop take={take} startFrom={startFrom} src={srcRect} dest={dest} radius={r} />
+    </>
+  );
+};

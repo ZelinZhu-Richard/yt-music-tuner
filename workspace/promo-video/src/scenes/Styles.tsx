@@ -74,7 +74,7 @@ const FAN: FanCard[] = [
 // ───────────────────────── context-level params (workbench) ─────────────────────────
 export const STYLES_DEFAULTS = {
   lead: '15 styles.',
-  tail: ['pick', 'your', 'vibe.'] as string[], // land on beats 5, 6, 7
+  tail: ['pick', 'your', 'vibe.'] as string[], // land on beats 3, 4, 5
   padAbove: ['graphite', 'paper studio'] as string[],
   padBelow: ['daydream', 'acid tape', 'velvet disco'] as string[],
   counterLabel: 'style',
@@ -88,11 +88,11 @@ export const STYLES_DEFAULTS = {
 export type StylesProps = Partial<typeof STYLES_DEFAULTS>;
 
 // ───────────────────────── fixed motion constants ─────────────────────────
-const N_JUMPS = 7; // beats 1..7 (beat 0 = shot start = sticker sheet already in the pill)
+const N_JUMPS = 5; // beats 1..5 (beat 0 = shot start = sticker sheet already in the pill); final review: the payoff line must hold ≥ 30 f, so beats 6-7 are hold
 const BEATS = Array.from({ length: N_JUMPS + 1 }, (_, k) => local.styles(k)); // 0,14,27,41,55,69,83,97
 const DUR = SHOTS.s7_styles.duration;
 const JUMP = 6; // card: the jump takes the first 6 f of each beat
-const TAIL_BEATS = [5, 6, 7];
+const TAIL_BEATS = [3, 4, 5];
 
 // List / pill geometry (card FS 132 / ROW_H 176 / PILL_H 156 / PAD 64+76, scaled to FS 92 for the left column)
 const FS = 92;

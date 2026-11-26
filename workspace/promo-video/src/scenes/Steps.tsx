@@ -9,10 +9,10 @@ import { SeamTrack } from '../demo/Seams';
 export const Steps: React.FC = () => (
   <AbsoluteFill>
     <Desk shot="steps" />
+    <SeamTrack shot="steps" />
     <Recipe shot="steps" />
     <CaptionTrack shot="steps" />
     <SoundOn shot="steps" />
     <ButtonFocusTrack shot="steps" />
-    <SeamTrack shot="steps" />
   </AbsoluteFill>
 );

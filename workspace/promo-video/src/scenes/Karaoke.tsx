@@ -9,10 +9,10 @@ import { SeamTrack } from '../demo/Seams';
 export const Karaoke: React.FC = () => (
   <AbsoluteFill>
     <Desk shot="karaoke" />
+    <SeamTrack shot="karaoke" />
     <Recipe shot="karaoke" />
     <KaraokeMeter shot="karaoke" />
     <CaptionTrack shot="karaoke" />
     <ButtonFocusTrack shot="karaoke" />
-    <SeamTrack shot="karaoke" />
   </AbsoluteFill>
 );

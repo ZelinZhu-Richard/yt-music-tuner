@@ -42,7 +42,7 @@ const cues: SfxCue[] = [];
   let k = 0;
   for (const e of hookKeyEvents()) {
     const at = H + e.frame;
-    if (e.kind === 'type') cues.push(cue(`hook-key-${k++}`, at, k % 2 ? 'fs-378085.mp3' : 'fs-570754.mp3', k % 2 ? 0.22 : 0.34, { durationInFrames: 8 }));
+    if (e.kind === 'type') cues.push(cue(`hook-key-${k++}`, at, k % 2 ? 'fs-378085.mp3' : 'fs-570754.mp3', k % 2 ? 0.22 : 0.62, { durationInFrames: 8 }));
     if (e.kind === 'backspace') cues.push(cue(`hook-bksp-${k++}`, at, 'fs-570754.mp3', 0.26, { durationInFrames: 8, playbackRate: 0.85 }));
     if (e.kind === 'select') cues.push(cue('hook-select', at, 'fs-687107.mp3', 0.3, { durationInFrames: 8 }));
     if (e.kind === 'snap') {
@@ -54,7 +54,7 @@ const cues: SfxCue[] = [];
   for (const [pop, strike] of [[12, 22], [45, 55]]) {
     cues.push(cue(`hook-ghost-${pop}`, H + pop, 'fs-733264.mp3', 0.14, { durationInFrames: 8 }));
     cues.push(cue(`hook-ghost-${pop}b`, H + pop + 1, 'fs-733264.mp3', 0.1, { durationInFrames: 8 }));
-    cues.push(cue(`hook-strike-${strike}`, H + strike + 1, 'fs-761665.mp3', 0.9, { durationInFrames: 14 }));
+    cues.push(cue(`hook-strike-${strike}`, H + strike + 1, 'fs-761665.mp3', 3.5, { durationInFrames: 14 })); // file peak -20.5 dB
   }
 }
 
@@ -75,8 +75,8 @@ cues.push(cue('riser-into-demo', DEMO.from, 'fs-685256.mp3', 0.35));
 // ---- demo clicks: real mouse foley on the frame the button lights up -------------------------
 CLICKS.forEach((c, i) => {
   const at = DEMO.from + c.demoF;
-  cues.push(cue(`click-${i}-${c.label}`, at, 'fs-687107.mp3', c.focus === 'quick' ? 0.35 : 0.5));
-  if (c.demoF2 != null) cues.push(cue(`click-${i}-b`, DEMO.from + c.demoF2, 'fs-687107.mp3', 0.42));
+  cues.push(cue(`click-${i}-${c.label}`, at, 'fs-687107.mp3', c.focus === 'quick' ? 0.8 : 1.15));
+  if (c.demoF2 != null) cues.push(cue(`click-${i}-b`, DEMO.from + c.demoF2, 'fs-687107.mp3', 0.95));
 });
 
 // ---- take seams (A→B1, B1→B2, B2→C): one short whoosh straddling the cut ----------------------
@@ -97,16 +97,17 @@ for (let n = 0; n < 4; n++) cues.push(cue(`montage-card-${n}`, SHOTS.s6_montage.
 for (let n = 4; n < 8; n++) cues.push(cue(`montage-badge-${n}`, SHOTS.s6_montage.from + local.montage(n) + 2, 'fs-733264.mp3', 0.3 - (n - 4) * 0.03));
 
 // ---- 15 styles: swatch card flips, alternating samples, decreasing volume (no machine-gun) ------
-for (let n = 1; n < 8; n++) {
+// final review A6: the paper flick (file peak -19.8 dB) was inaudible under the BGM at 0.5 → ~+12 dB
+for (let n = 1; n <= 5; n++) {
   const file = n % 2 ? 'fs-651514.mp3' : 'fs-368360.mp3';
-  cues.push(cue(`styles-flip-${n}`, SHOTS.s7_styles.from + local.styles(n), file, n % 2 ? 0.5 - n * 0.03 : 0.16 - n * 0.008));
+  cues.push(cue(`styles-flip-${n}`, SHOTS.s7_styles.from + local.styles(n), file, n % 2 ? 2.0 - n * 0.12 : 0.22 - n * 0.01));
 }
 
 // ---- outro: light slap when the mark lands (outro beat 5, Outro.tsx card t0.28), impact + sub on slam 2, sparkle tail
 cues.push(cue('outro-mark-land', SHOTS.s8_outro.from + local.outro(5), 'fs-67040.mp3', 0.28));
 cues.push(cue('impact-slam2', SLAMS.slam2, 'fs-755056.mp3', 0.32));
 cues.push(cue('sub-slam2', SLAMS.slam2, 'fs-339437.mp3', 0.32));
-cues.push(cue('sparkle-outro', SLAMS.slam2 + 6, 'fs-511485.mp3', 0.6));
+cues.push(cue('sparkle-outro', SLAMS.slam2 + 6, 'fs-511485.mp3', 3.0)); // file peak -24.9 dB
 
 export const SFX: SfxCue[] = cues;
 export { cue as sfxCue, PEAK_S };

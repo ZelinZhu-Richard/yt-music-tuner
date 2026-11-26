@@ -75,7 +75,7 @@ export const BgmAudio: React.FC = () => (
             const abs = s.from + f;
             if (s.id === 'seg1') {
               // duck out over the beat before the demo (the source's b64 drop lands on DEMO.from, unused)
-              return BGM_GAIN * TRIM.seg1 * interpolate(abs, [DEMO.from - 14, DEMO.from - 2], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+              return BGM_GAIN * TRIM.seg1 * interpolate(abs, [0, 1.5], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) * interpolate(abs, [DEMO.from - 14, DEMO.from - 2], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
             }
             if (s.id === 'seg2') {
               // 8 f crossfade into seg3 at the shot 7 → 8 seam

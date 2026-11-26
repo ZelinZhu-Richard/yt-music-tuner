@@ -3,7 +3,7 @@ import { writeFileSync } from 'node:fs';
 import { SFX, PEAK_S } from '../src/audio/sfx';
 import { SHOTS, SLAMS, BEAT_INT, FPS, TOTAL, segBeatF } from '../src/timing';
 
-const sfx = SFX.filter((c) => /hook-key|hook-bksp|click-/.test(c.id) && !c.playbackRate).slice(0, 12)
+const sfx = SFX.filter((c) => /hook-key|click-|hook-select|establish|outro-mark/.test(c.id) && !c.playbackRate)
   .map((c) => ({ id: c.id, from: c.from, src: c.src, peakS: PEAK_S[c.src.split('/').pop()!] }));
 // BGM-section cut / beat frames: montage + styles beats (seg2), outro beats (seg3), brand/hook boundaries (seg1)
 const cuts: number[] = [];

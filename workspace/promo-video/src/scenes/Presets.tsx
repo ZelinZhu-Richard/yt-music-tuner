@@ -11,10 +11,10 @@ export const Presets: React.FC = () => {
   return (
     <AbsoluteFill>
       <Desk shot="presets" playerFx={(a) => <PresetFX {...a} />} behindPlayer={<BassRings />} playerTransform={pump} />
+      <SeamTrack shot="presets" />
       <Recipe shot="presets" />
       <NowPlaying shot="presets" />
       <ButtonFocusTrack shot="presets" />
-      <SeamTrack shot="presets" />
     </AbsoluteFill>
   );
 };

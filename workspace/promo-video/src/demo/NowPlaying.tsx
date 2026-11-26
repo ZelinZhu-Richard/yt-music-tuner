@@ -9,10 +9,10 @@
 import React from 'react';
 import { useCurrentFrame } from 'remotion';
 import { C, EASE, FONT, VIBE, clamp01, mix, ramp } from '../tokens';
-import { DEMO_EDL } from '../demo-edl';
+import { DEMO_CLIPS, DEMO_EDL } from '../demo-edl';
 import { PRESET_NAMES, type ShotKey, clicksOf } from './layout';
 
-type PresetKey = 'nightcore' | 'slowed' | 'lofi' | 'bass';
+type PresetKey = 'nightcore' | 'slowed' | 'lofi' | 'bass' | 'original';
 const IS_PRESET = (p: string | null): p is PresetKey => p === 'nightcore' || p === 'slowed' || p === 'lofi' || p === 'bass';
 
 export const NOW_PLAYING_DEFAULTS = {
@@ -28,8 +28,8 @@ export const NOW_PLAYING_DEFAULTS = {
   inTravel: 108, // pill ≈80 px tall: card travel 120/130 scaled by pill height (never under 80)
   outTravel: 117,
   minLabel: 'slowed + reverb', // longest preset name: every pill has the same width, so a wider outgoing pill never peeks out behind the incoming one
-  names: PRESET_NAMES as Record<string, string>,
-  colors: { nightcore: VIBE.nightcore, slowed: VIBE.slowed, lofi: VIBE.lofi, bass: VIBE.bass } as Record<PresetKey, string>,
+  names: { ...PRESET_NAMES, original: 'original' } as Record<string, string>,
+  colors: { nightcore: VIBE.nightcore, slowed: VIBE.slowed, lofi: VIBE.lofi, bass: VIBE.bass, original: VIBE.tune } as Record<PresetKey, string>,
   ink: C.ink,
   accent: C.accent,
 };
@@ -112,6 +112,10 @@ export const NowPlaying: React.FC<NowPlayingProps> = ({ shot, ...props }) => {
   const events = clicksOf(shot)
     .filter((c) => IS_PRESET(c.state.preset))
     .map((c) => ({ f: c.demoF - base, k: c.state.preset as PresetKey }));
+  // A take seam inside the shot resets the sound (each take starts from the original): roll the slot to
+  // "original" on the seam frame so it never names an effect the viewer is not hearing (final review B2).
+  for (const c of DEMO_CLIPS) if (c.shot === shot && c.from > base) events.push({ f: c.from - base, k: 'original' });
+  events.sort((a, b) => a.f - b.f);
   if (!events.length) return null;
 
   const introFrom = events[0].f - o.intro;
@@ -154,7 +158,8 @@ export const NowPlaying: React.FC<NowPlayingProps> = ({ shot, ...props }) => {
         <div
           style={{
             position: 'absolute', left: 0, top: 0, transformOrigin: '50% 0%',
-            transform: `translateY(${inY.toFixed(2)}px) rotateX(${(-38 * (1 - inT)).toFixed(2)}deg) scale(${mix(0.94, 1, inT).toFixed(4)})`,
+            // at rest: no transform at all (a resting 3D transform re-rasterises with a 0.5 px wobble)
+            transform: inT >= 1 ? 'none' : `translateY(${inY.toFixed(2)}px) rotateX(${(-38 * (1 - inT)).toFixed(2)}deg) scale(${mix(0.94, 1, inT).toFixed(4)})`,
             opacity: idx === 0 ? inT : Math.min(1, inT * 1.6), filter: inBlur > 0.3 ? 'url(#np-in)' : undefined,
           }}
         >
