@@ -43,23 +43,24 @@
     const s = document.createElementNS(SVGNS, 'svg');
     s.setAttribute('viewBox', '0 0 24 24');
     s.setAttribute('class', 'logo');
-    const defs = document.createElementNS(SVGNS, 'defs');
-    const lg = document.createElementNS(SVGNS, 'linearGradient');
-    lg.setAttribute('id', 'mtg'); lg.setAttribute('x1', '0'); lg.setAttribute('y1', '0'); lg.setAttribute('x2', '1'); lg.setAttribute('y2', '1');
-    for (const [o, c] of [['0', '#ff3ea5'], ['1', '#2de2e6']]) {
-      const st = document.createElementNS(SVGNS, 'stop');
-      st.setAttribute('offset', o); st.setAttribute('stop-color', c);
-      lg.append(st);
-    }
-    defs.append(lg);
-    s.append(defs);
-    const add = (tag, attrs) => { const n = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); s.append(n); };
-    add('circle', { cx: '12', cy: '12', r: '11', fill: 'url(#mtg)' });
-    add('circle', { cx: '12', cy: '12', r: '7.5', fill: 'none', stroke: '#0f1015', 'stroke-opacity': '.45', 'stroke-width': '1' });
-    add('circle', { cx: '12', cy: '12', r: '4.5', fill: 'none', stroke: '#0f1015', 'stroke-opacity': '.45', 'stroke-width': '1' });
-    add('circle', { cx: '12', cy: '12', r: '1.8', fill: '#0f1015' });
+    s.setAttribute('aria-hidden', 'true');
+    const add = (tag, attrs, style) => { const n = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); n.setAttribute('style', style); s.append(n); };
+    add('circle', { cx: '12', cy: '12', r: '11' }, 'fill: var(--ink)');
+    add('circle', { cx: '12', cy: '12', r: '7.5', fill: 'none', 'stroke-width': '1' }, 'stroke: var(--bg); opacity: .35');
+    add('circle', { cx: '12', cy: '12', r: '4.6' }, 'fill: var(--accent)');
+    add('circle', { cx: '12', cy: '12', r: '1.5' }, 'fill: var(--ink)');
     return s;
   }
+
+  const ICONS = {
+    tune: ['M9 3v7a3 3 0 0 0 6 0V3', 'M12 13v8'],
+    karaoke: ['M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z', 'M6 11a6 6 0 0 0 12 0', 'M12 17v4'],
+    fx: ['M13 2L4 14h7l-1 8 9-12h-7z'],
+    beats: ['M4 8c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z', 'M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8'],
+    pads: ['M4 4h7v7H4z', 'M13 4h7v7h-7z', 'M4 13h7v7H4z', 'M13 13h7v7h-7z'],
+    loops: ['M17 2l3 3-3 3', 'M3 11V9a4 4 0 0 1 4-4h13', 'M7 22l-3-3 3-3', 'M21 13v2a4 4 0 0 1-4 4H4'],
+    settings: ['M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'],
+  };
 
   const fmtTime = (t) => {
     if (t == null || !isFinite(t)) return '–';
@@ -377,6 +378,34 @@
     ];
   }
 
+  function settingsPage() {
+    const cards = MT.THEMES.map((th) => {
+      const sw = el('span', { class: 'sw' }, th.swatch.map((c) => el('span', { style: { background: c } })));
+      const card = el('button', {
+        class: 'theme', 'aria-label': 'Use the ' + th.name + ' theme',
+        style: { background: th.t.bg, color: th.t.ink, 'font-family': `'MT ${th.fonts[0]}', system-ui, sans-serif` },
+        on: { click: () => MT.set('ui.theme', th.id) },
+      }, sw, el('span', { class: 'nm' }, th.name, th.id === MT.DEFAULT_THEME ? el('small', { text: 'default' }) : null));
+      card.dataset.id = th.id;
+      return card;
+    });
+    const paint = (id) => cards.forEach((c) => { c.classList.toggle('on', c.dataset.id === id); c.setAttribute('aria-pressed', String(c.dataset.id === id)); });
+    MT.on('change:ui.theme', paint);
+    paint(MT.state.ui.theme);
+    const shuffle = btn('Surprise me', () => {
+      const others = MT.THEMES.filter((t) => t.id !== MT.state.ui.theme);
+      MT.set('ui.theme', others[Math.floor(Math.random() * others.length)].id);
+    }, 'wide');
+    return [
+      section(['Look', el('span', { text: MT.THEMES.length + ' styles' })],
+        el('div', { class: 'themes' }, cards),
+        el('div', { class: 'flex' }, shuffle, btn('Back to default', () => MT.set('ui.theme', MT.DEFAULT_THEME), 'wide'))),
+      section('Panel',
+        toggle('ui.collapsed', 'Compact mode', 'Show only the header bar'),
+        el('div', { class: 'hint' }, 'Alt+Shift+M shows or hides the panel. Drag the header to move it.')),
+    ];
+  }
+
   // ---- panel shell ---------------------------------------------------------------------
   let host = null, root = null, panelEl = null, statusEl = null, meterCanvas = null;
   let statusTimer = null;
@@ -413,12 +442,13 @@
     const tabsDef = [
       ['tune', 'Tune', tunePage], ['karaoke', 'Karaoke', karaokePage], ['fx', 'FX', fxPage],
       ['beats', 'Beats', beatsPage], ['pads', 'Pads', padsPage], ['loops', 'Loops', loopsPage],
+      ['settings', 'Settings', settingsPage],
     ];
     const tabs = el('div', { class: 'tabs', role: 'tablist' });
     const body = el('div', { class: 'body' });
     const pages = {};
     for (const [id, name, make] of tabsDef) {
-      const t = el('button', { class: 'tab', role: 'tab', text: name, on: { click: () => MT.set('ui.tab', id) } });
+      const t = el('button', { class: 'tab', role: 'tab', on: { click: () => MT.set('ui.tab', id) } }, svg(ICONS[id]), el('span', { text: name }));
       t.dataset.id = id;
       tabs.append(t);
       const page = el('div', { class: 'page' }, make());
@@ -427,7 +457,8 @@
     }
     const paintTab = (id) => {
       if (!pages[id]) id = 'tune';
-      tabs.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.id === id));
+      if (id === 'settings') MT.loadFonts(MT.THEMES.map((t) => t.fonts[0]));
+      tabs.querySelectorAll('.tab').forEach((t) => { t.classList.toggle('active', t.dataset.id === id); t.setAttribute('aria-selected', String(t.dataset.id === id)); });
       for (const [k, p] of Object.entries(pages)) p.classList.toggle('active', k === id);
       body.scrollTop = 0;
     };
@@ -449,6 +480,14 @@
 
     panelEl = el('div', { class: 'panel' }, head, tabs, body, foot);
     root.append(panelEl);
+    const applyTheme = (id) => {
+      const th = MT.themeById(id);
+      panelEl.dataset.theme = th.id;
+      MT.loadFonts(th.fonts);
+      meterColors = null;
+    };
+    MT.on('change:ui.theme', applyTheme);
+    applyTheme(MT.state.ui.theme);
     MT.on('change:ui.collapsed', (c) => panelEl.classList.toggle('collapsed', c));
     panelEl.classList.toggle('collapsed', MT.state.ui.collapsed);
     paintPower(MT.state.enabled);
@@ -521,6 +560,7 @@
   }
 
   let meterRaf = 0;
+  let meterColors = null;
   function meterLoop() {
     meterRaf = 0;
     if (!host || host.style.display === 'none') return;
@@ -528,9 +568,11 @@
     const w = meterCanvas.width, h = meterCanvas.height;
     const lvl = MT.engine.ready ? Math.min(1, MT.engine.level()) : 0;
     ctx2.clearRect(0, 0, w, h);
-    const grad = ctx2.createLinearGradient(0, 0, w, 0);
-    grad.addColorStop(0, '#2de2e6'); grad.addColorStop(0.7, '#a54bff'); grad.addColorStop(1, '#ff3ea5');
-    ctx2.fillStyle = grad;
+    if (!meterColors) {
+      const cs = getComputedStyle(panelEl);
+      meterColors = cs.getPropertyValue('--accent').trim() || '#888';
+    }
+    ctx2.fillStyle = meterColors;
     ctx2.fillRect(0, 0, Math.round(w * Math.sqrt(lvl)), h);
     meterRaf = requestAnimationFrame(meterLoop);
   }

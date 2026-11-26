@@ -1,0 +1,201 @@
+{
+ "Funnel Display": [
+  {
+   "file": "FunnelDisplay-normal-500_800.woff2",
+   "weight": "500 800",
+   "style": "normal"
+  }
+ ],
+ "Unbounded": [
+  {
+   "file": "Unbounded-normal-500_800.woff2",
+   "weight": "500 800",
+   "style": "normal"
+  }
+ ],
+ "IBM Plex Mono": [
+  {
+   "file": "IBMPlexMono-normal-400.woff2",
+   "weight": "400",
+   "style": "normal"
+  },
+  {
+   "file": "IBMPlexMono-normal-600.woff2",
+   "weight": "600",
+   "style": "normal"
+  }
+ ],
+ "Sora": [
+  {
+   "file": "Sora-normal-300_700.woff2",
+   "weight": "300 700",
+   "style": "normal"
+  }
+ ],
+ "Space Mono": [
+  {
+   "file": "SpaceMono-normal-400.woff2",
+   "weight": "400",
+   "style": "normal"
+  },
+  {
+   "file": "SpaceMono-normal-700.woff2",
+   "weight": "700",
+   "style": "normal"
+  }
+ ],
+ "Barlow Condensed": [
+  {
+   "file": "BarlowCondensed-normal-500.woff2",
+   "weight": "500",
+   "style": "normal"
+  },
+  {
+   "file": "BarlowCondensed-normal-700.woff2",
+   "weight": "700",
+   "style": "normal"
+  }
+ ],
+ "JetBrains Mono": [
+  {
+   "file": "JetBrainsMono-normal-400_800.woff2",
+   "weight": "400 800",
+   "style": "normal"
+  }
+ ],
+ "Instrument Serif": [
+  {
+   "file": "InstrumentSerif-italic-400.woff2",
+   "weight": "400",
+   "style": "italic"
+  },
+  {
+   "file": "InstrumentSerif-normal-400.woff2",
+   "weight": "400",
+   "style": "normal"
+  }
+ ],
+ "Inter Tight": [
+  {
+   "file": "InterTight-normal-400_600.woff2",
+   "weight": "400 600",
+   "style": "normal"
+  }
+ ],
+ "Manrope": [
+  {
+   "file": "Manrope-normal-400_800.woff2",
+   "weight": "400 800",
+   "style": "normal"
+  }
+ ],
+ "DM Mono": [
+  {
+   "file": "DMMono-normal-400.woff2",
+   "weight": "400",
+   "style": "normal"
+  },
+  {
+   "file": "DMMono-normal-500.woff2",
+   "weight": "500",
+   "style": "normal"
+  }
+ ],
+ "Bricolage Grotesque": [
+  {
+   "file": "BricolageGrotesque-normal-500_800-100.woff2",
+   "weight": "500 800",
+   "style": "normal",
+   "stretch": "100%"
+  }
+ ],
+ "Gabarito": [
+  {
+   "file": "Gabarito-normal-500_900.woff2",
+   "weight": "500 900",
+   "style": "normal"
+  }
+ ],
+ "Anybody": [
+  {
+   "file": "Anybody-normal-500_900-50150.woff2",
+   "weight": "500 900",
+   "style": "normal",
+   "stretch": "50% 150%"
+  }
+ ],
+ "Silkscreen": [
+  {
+   "file": "Silkscreen-normal-400.woff2",
+   "weight": "400",
+   "style": "normal"
+  },
+  {
+   "file": "Silkscreen-normal-700.woff2",
+   "weight": "700",
+   "style": "normal"
+  }
+ ],
+ "Pixelify Sans": [
+  {
+   "file": "PixelifySans-normal-500_700.woff2",
+   "weight": "500 700",
+   "style": "normal"
+  }
+ ],
+ "Fraunces": [
+  {
+   "file": "Fraunces-normal-600_900.woff2",
+   "weight": "600 900",
+   "style": "normal"
+  }
+ ],
+ "DM Sans": [
+  {
+   "file": "DMSans-normal-500_700.woff2",
+   "weight": "500 700",
+   "style": "normal"
+  }
+ ],
+ "Nunito": [
+  {
+   "file": "Nunito-normal-600_900.woff2",
+   "weight": "600 900",
+   "style": "normal"
+  }
+ ],
+ "Syne": [
+  {
+   "file": "Syne-normal-600_800.woff2",
+   "weight": "600 800",
+   "style": "normal"
+  }
+ ],
+ "Martian Mono": [
+  {
+   "file": "MartianMono-normal-400_600-100.woff2",
+   "weight": "400 600",
+   "style": "normal",
+   "stretch": "100%"
+  }
+ ],
+ "Besley": [
+  {
+   "file": "Besley-italic-700_900.woff2",
+   "weight": "700 900",
+   "style": "italic"
+  },
+  {
+   "file": "Besley-normal-700_900.woff2",
+   "weight": "700 900",
+   "style": "normal"
+  }
+ ],
+ "Outfit": [
+  {
+   "file": "Outfit-normal-400_700.woff2",
+   "weight": "400 700",
+   "style": "normal"
+  }
+ ]
+}

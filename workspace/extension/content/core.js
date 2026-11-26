@@ -29,7 +29,7 @@
       sync: true, pump: false, pumpDepth: 0.45, root: 'A', bpm: 120,
     },
     pads: { volume: 0.85, keys: false },
-    ui: { open: false, collapsed: false, tab: 'tune', x: null, y: null },
+    ui: { open: false, collapsed: false, tab: 'tune', x: null, y: null, theme: 'sticker' },
   };
   MT.state = MT.clone(MT.defaults);
   // Session-only values (beat grid, detection status). Never saved.

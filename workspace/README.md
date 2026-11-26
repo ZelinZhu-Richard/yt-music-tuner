@@ -29,6 +29,8 @@ Audio processing starts on your first click in the panel, because browsers only 
 | **Pads** | Air horn, siren, scratch, rewind (jumps back 8 beats), riser, bass drop, laser, vinyl stop (brakes the real record). **Keyboard pads** maps Z X C V B N M , to the pads. |
 | **Loops** | Beat loops of 1–16 beats that snap to the beat grid, an A–B loop, and 4 cue points. |
 
+| **Settings** | Pick one of 15 panel styles: Sticker Sheet (default), Bubblegum Deck, Candy Arcade, Boombox, Rave Flyer, Pocket Pixel, Jukebox, Daydream, Afterhours Candy, Velvet Disco, Acid Tape, Night Drive, Interceptor, Paper Studio, Graphite. "Surprise me" picks one at random. |
+
 The ⏻ button in the panel header bypasses everything, so you hear the original sound again. Settings are saved and come back next time, except that the drums always start stopped.
 
 ## How it works
@@ -64,10 +66,14 @@ npm run icons
 ```
 
 ```bash
+node dev/fetch-fonts.mjs
+```
+
+```bash
 npm run media
 ```
 
-These regenerate the icons and the harness test media.
+These regenerate the icons, the bundled theme fonts (SIL OFL, from Google Fonts) and the harness test media.
 
 **Harness:** `dev/harness.html` runs the content scripts against a local test track, without YouTube. Serve `workspace/` and open `/dev/harness.html`, for example:
 
@@ -90,6 +96,7 @@ Files:
   - `pads.js`: sound pads
   - `loops.js`: loops and cues
   - `presets.js`: presets and captions
-  - `panel.js` and `panel-styles.js`: the panel UI
+  - `panel.js`: the panel UI
+  - `panel-styles.js`: the 15 themes (CSS tokens) and the font loader
   - `main.js`: startup
 - `extension/worklets/mt-processors.js`: the DSP (FFT, pitch shifter, vocal remover, capture)

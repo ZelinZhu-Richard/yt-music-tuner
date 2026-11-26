@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Music Tuner – Pitch, Speed, Karaoke & DJ",
+  "name": "Music Tuner \u2013 Pitch, Speed, Karaoke & DJ",
   "short_name": "Music Tuner",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Transpose, change pitch and speed, remove vocals for karaoke, and add DJ effects, drums and sound pads to YouTube music videos.",
   "icons": {
     "16": "icons/icon16.png",
@@ -20,11 +20,20 @@
   "background": {
     "service_worker": "background.js"
   },
-  "permissions": ["storage", "scripting"],
-  "host_permissions": ["https://www.youtube.com/*", "https://music.youtube.com/*"],
+  "permissions": [
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://www.youtube.com/*",
+    "https://music.youtube.com/*"
+  ],
   "content_scripts": [
     {
-      "matches": ["https://www.youtube.com/*", "https://music.youtube.com/*"],
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://music.youtube.com/*"
+      ],
       "js": [
         "content/core.js",
         "content/effects.js",
@@ -43,13 +52,22 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["worklets/mt-processors.js"],
-      "matches": ["https://www.youtube.com/*", "https://music.youtube.com/*"]
+      "resources": [
+        "worklets/mt-processors.js",
+        "fonts/*"
+      ],
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://music.youtube.com/*"
+      ]
     }
   ],
   "commands": {
     "_execute_action": {
-      "suggested_key": { "default": "Alt+Shift+M", "mac": "Alt+Shift+M" },
+      "suggested_key": {
+        "default": "Alt+Shift+M",
+        "mac": "Alt+Shift+M"
+      },
       "description": "Show or hide the Music Tuner panel"
     }
   }
