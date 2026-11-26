@@ -77,6 +77,7 @@
     E.chainGain = gain(1);
     E.bypassGain = gain(0);
     E.songGain = gain(1); // sidechain "pump" target
+    E.duck = gain(1);     // short ducks from pads (Rewind); separate from power
     E.drumBus = gain(0.8);
     E.padBus = gain(0.85);
     E.master = gain(1);
@@ -94,7 +95,8 @@
     E.vocal.connect(E.pitch);
     E.pitch.connect(E.fx.input);
     E.fx.output.connect(E.chainGain);
-    E.chainGain.connect(E.songGain);
+    E.chainGain.connect(E.duck);
+    E.duck.connect(E.songGain);
     E.songGain.connect(E.master);
     E.input.connect(E.bypassGain);
     E.bypassGain.connect(E.master);
@@ -145,15 +147,21 @@
         return;
       }
       sources.set(video, src);
-      video.addEventListener('ratechange', () => enforceRate(false));
-      video.addEventListener('loadedmetadata', () => applyTune(true));
-      video.addEventListener('playing', () => { enforceRate(false); E.ctx.resume().catch(() => {}); });
+      video.addEventListener('ratechange', () => { if (video === E.video) { enforceRate(); applyFx(); } });
+      video.addEventListener('loadedmetadata', () => { if (video === E.video) applyTune(); });
+      video.addEventListener('playing', () => { if (video === E.video) enforceRate(); E.ctx.resume().catch(() => {}); });
     }
-    if (current && current !== src) { try { current.disconnect(); } catch { /* ignore */ } }
+    if (current && current !== src) {
+      // A captured element can only be heard through this context: keep the
+      // old one audible (unprocessed) instead of leaving it silent.
+      try { current.disconnect(); current.connect(E.ctx.destination); } catch { /* ignore */ }
+    }
+    try { src.disconnect(); } catch { /* not connected yet */ }
     src.connect(E.input);
     current = src;
+    if (E.video !== video) weSetRate = false;
     E.video = video;
-    applyTune(true);
+    applyTune();
     if (E.status === 'error') setStatus('running', null);
   };
 
@@ -164,22 +172,29 @@
     return MT.state.enabled ? Math.pow(2, (t.semitones + t.cents / 100) / 12) : 1;
   };
 
-  function enforceRate(force) {
+  // Speed ownership: the extension sets playbackRate only while the user has
+  // chosen a non-1x speed or vinyl mode here. When that ends it hands the rate
+  // back once (to 1x). Otherwise YouTube's own speed menu is left alone.
+  let weSetRate = false;
+  function enforceRate() {
     const v = E.video;
     if (!v || E.rateOverride) return;
     const t = MT.state.tune;
     const pp = !(MT.state.enabled && t.turntable);
     if (v.preservesPitch !== pp) v.preservesPitch = pp;
-    if (force || ownsRate()) {
-      const want = MT.state.enabled ? t.speed : 1;
-      if (Math.abs(v.playbackRate - want) > 0.001) v.playbackRate = want;
+    if (ownsRate()) {
+      if (Math.abs(v.playbackRate - t.speed) > 0.001) v.playbackRate = t.speed;
+      weSetRate = true;
+    } else if (weSetRate) {
+      weSetRate = false;
+      if (Math.abs(v.playbackRate - 1) > 0.001) v.playbackRate = 1;
     }
   }
 
-  function applyTune(force) {
+  function applyTune() {
     if (!E.ready) return;
     if (E.workletOK) E.pitch.port.postMessage({ ratio: E.pitchRatio() });
-    enforceRate(force);
+    enforceRate();
   }
   E.applyTune = applyTune;
 
@@ -202,9 +217,12 @@
   function applyPower() {
     const on = MT.state.enabled;
     const now = E.ctx.currentTime;
-    E.chainGain.gain.setTargetAtTime(on ? 1 : 0, now, 0.02);
-    E.bypassGain.gain.setTargetAtTime(on ? 0 : 1, now, 0.02);
-    applyTune(true);
+    for (const [g, v] of [[E.chainGain.gain, on ? 1 : 0], [E.bypassGain.gain, on ? 0 : 1]]) {
+      g.cancelScheduledValues(now); // drop pending ramps (e.g. the Rewind pad's duck)
+      g.setValueAtTime(g.value, now);
+      g.setTargetAtTime(v, now, 0.02);
+    }
+    applyTune();
     applyKaraoke();
     if (!on && MT.drums) MT.drums.stop();
   }
@@ -220,12 +238,12 @@
     if (!E.ready) return;
     const top = path.split('.')[0];
     if (path === 'enabled') applyPower();
-    else if (top === 'tune') applyTune(path === 'tune.speed' || path === 'tune.turntable');
+    else if (top === 'tune') { applyTune(); applyFx(); }
     else if (top === 'karaoke') applyKaraoke();
     else if (top === 'fx') applyFx();
     else if (path === 'drums.volume') E.drumBus.gain.setTargetAtTime(MT.state.drums.volume, E.ctx.currentTime, 0.02);
     else if (path === 'pads.volume') E.padBus.gain.setTargetAtTime(MT.state.pads.volume, E.ctx.currentTime, 0.02);
-    else if (path === 'drums.bpm' || path === 'runtime.bpm') applyFx();
+    else if (path === 'drums.bpm') applyFx();
   }
 
   // Extra delay (seconds) the song gets from the worklets, so drums can line up.
@@ -247,6 +265,7 @@
     return peak;
   };
 
+  const ABORT_EVENTS = ['seeking', 'pause', 'ratechange', 'emptied', 'waiting', 'ended'];
   // Record `seconds` of the playing song (mono, pre-effects) for BPM detection.
   E.record = (seconds) => new Promise((resolve, reject) => {
     const v = E.video;
@@ -264,9 +283,8 @@
     const cleanup = () => {
       done = true;
       clearTimeout(timer);
-      v.removeEventListener('seeking', onAbort);
-      v.removeEventListener('pause', onAbort);
-      v.removeEventListener('ratechange', onAbort);
+      for (const ev of ABORT_EVENTS) v.removeEventListener(ev, onAbort);
+      offVideo();
       if (E.capture) { E.capture.port.postMessage({ armed: false }); E.capture.port.onmessage = null; }
       if (sp) { try { E.input.disconnect(sp); sp.disconnect(); } catch { /* ignore */ } }
     };
@@ -279,9 +297,9 @@
       if (n >= need) { cleanup(); resolve({ samples: buf, sampleRate: sr, mediaStart, rate }); }
     };
     const timer = setTimeout(() => { if (!done) { cleanup(); reject(new Error('Timed out')); } }, seconds * 3000 + 2000);
-    v.addEventListener('seeking', onAbort);
-    v.addEventListener('pause', onAbort);
-    v.addEventListener('ratechange', onAbort);
+    // Anything that breaks the media-time ↔ audio mapping spoils the capture.
+    for (const ev of ABORT_EVENTS) v.addEventListener(ev, onAbort);
+    const offVideo = MT.on('video', () => onAbort({ type: 'video changed' }));
     if (E.capture) {
       E.capture.port.onmessage = (e) => onData(e.data);
       E.capture.port.postMessage({ armed: true });

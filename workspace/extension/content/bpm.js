@@ -108,10 +108,10 @@
   }
 
   function detect(x, sr, opts = {}) {
-    const minBPM = opts.min || 70, maxBPM = opts.max || 180;
+    const minBPM = opts.min || 70, maxBPM = opts.max || 180, center = opts.center || 120;
     const { env, fps, frameOffset } = onsetEnvelope(x, sr);
     if (env.length < fps * 3) return null;
-    const prior = (bpm) => 0.9 + 0.1 * Math.exp(-0.5 * Math.pow(Math.log2(bpm / 120), 2));
+    const prior = (bpm) => 0.9 + 0.1 * Math.exp(-0.5 * Math.pow(Math.log2(bpm / center), 2));
     // coarse: comb score over the whole range (handles fractional periods)
     let coarse = minBPM, coarseV = -1;
     for (let b = minBPM; b <= maxBPM; b += 0.25) {
@@ -221,12 +221,15 @@
     MT.set('runtime.detecting', true);
     try {
       await MT.engine.ensure();
-      const rec = await MT.engine.record(8);
-      const r = detect(rec.samples, rec.sampleRate);
+      // At slower speeds the same beats take longer: record enough of them.
+      const rate = MT.clamp(T.rate(), 0.25, 2.5);
+      const rec = await MT.engine.record(MT.clamp(8 / rate, 6, 20));
+      // The captured audio runs at `rate`, so search 70–180 BPM of the song itself.
+      const r = detect(rec.samples, rec.sampleRate, { min: 70 * rec.rate, max: 180 * rec.rate, center: 120 * rec.rate });
+      rec.samples.fill(0); // drop the recording as soon as it is analysed
       if (!r || r.confidence < 1.3) throw new Error('No steady beat found');
       T.setBPM(r.bpm / rec.rate, 'detected');
       MT.set('runtime.anchor', rec.mediaStart + r.offset * rec.rate);
-      MT.log('BPM detected', r);
       return r;
     } finally {
       MT.set('runtime.detecting', false);

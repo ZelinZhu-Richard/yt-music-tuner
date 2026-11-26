@@ -383,7 +383,7 @@
       const sw = el('span', { class: 'sw' }, th.swatch.map((c) => el('span', { style: { background: c } })));
       const card = el('button', {
         class: 'theme', 'aria-label': 'Use the ' + th.name + ' theme',
-        style: { background: th.t.bg, color: th.t.ink, 'font-family': `'MT ${th.fonts[0]}', system-ui, sans-serif` },
+        style: { background: th.t.bg, color: th.t.ink, 'font-family': `'${MT.fontFamily(th.fonts[0])}', system-ui, sans-serif` },
         on: { click: () => MT.set('ui.theme', th.id) },
       }, sw, el('span', { class: 'nm' }, th.name, th.id === MT.DEFAULT_THEME ? el('small', { text: 'default' }) : null));
       card.dataset.id = th.id;
@@ -434,9 +434,14 @@
   }
 
   function build() {
-    host = el('div', { id: 'music-tuner-root' });
+    host = el('div');
     host.style.cssText = 'position:fixed;z-index:2147483000;top:72px;right:16px;';
-    root = host.attachShadow({ mode: 'open' });
+    // Closed: page scripts can't reach into the panel's DOM or state.
+    root = host.attachShadow({ mode: 'closed' });
+    // Ignore synthetic events: page scripts must not be able to press our buttons.
+    for (const ev of ['click', 'pointerdown', 'pointerup', 'input', 'change', 'dblclick', 'keydown']) {
+      root.addEventListener(ev, (e) => { if (!e.isTrusted) e.stopImmediatePropagation(); }, true);
+    }
     root.append(el('style', { text: MT.panelCSS }));
 
     const tabsDef = [

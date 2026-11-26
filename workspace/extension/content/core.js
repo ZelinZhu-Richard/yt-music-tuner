@@ -3,11 +3,24 @@
  * share the window.MusicTuner namespace (the extension's isolated world). */
 (() => {
   'use strict';
-  if (window.MusicTuner && window.MusicTuner.modules) return; // already injected
+  const liveApi = typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.id ? chrome : null;
+  const old = window.MusicTuner;
+  if (old && old.modules) {
+    // Already injected. If the extension was reloaded, the old instance's
+    // chrome.* handle is dead: hand it the fresh one and re-register messaging.
+    if (liveApi && typeof old.alive === 'function' && !old.alive()) {
+      old.api = liveApi;
+      if (old.bindMessages) old.bindMessages();
+    }
+    return;
+  }
   const MT = (window.MusicTuner = { modules: { core: true } });
 
-  MT.hasChrome = typeof chrome !== 'undefined' && !!(chrome.runtime && chrome.runtime.id);
-  MT.assetURL = (p) => (MT.hasChrome ? chrome.runtime.getURL(p) : (window.MT_ASSET_BASE || '/extension/') + p);
+  // chrome.* handle; replaced in place if the extension is reloaded (see above).
+  MT.api = liveApi;
+  MT.hasChrome = !!liveApi;
+  MT.alive = () => { try { return !!(MT.api && MT.api.runtime && MT.api.runtime.id); } catch { return false; } };
+  MT.assetURL = (p) => (MT.hasChrome ? MT.api.runtime.getURL(p) : (window.MT_ASSET_BASE || '/extension/') + p);
   MT.log = (...a) => console.log('%c[Music Tuner]', 'color:#ff4fd8;font-weight:bold', ...a);
   MT.warn = (...a) => console.warn('[Music Tuner]', ...a);
   MT.clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -67,7 +80,7 @@
     MT.emit('change:' + path, value);
     if (keys.length > 1) MT.emit('change:' + keys[0], MT.state[keys[0]], path);
     MT.emit('change', path, value);
-    if (opts.save !== false && keys[0] !== 'runtime') MT.saveSoon();
+    if (opts.save !== false && keys[0] !== 'runtime') MT.saveSoon(keys[0]);
   };
 
   const ATOMIC = new Set(['drums.grid']);
@@ -106,23 +119,40 @@
   MT.loadSettings = async () => {
     let saved = null;
     try {
-      if (MT.hasChrome) saved = (await chrome.storage.local.get(KEY))[KEY];
+      if (MT.hasChrome) saved = (await MT.api.storage.local.get(KEY))[KEY];
       else saved = JSON.parse(localStorage.getItem(KEY) || 'null');
     } catch (e) { MT.warn('could not load settings', e); }
     if (saved) merge(MT.state, saved);
     MT.state.drums.on = false; // drums never auto-start
+    MT.state.pads.keys = false; // keyboard pads are opt-in per session
   };
 
+  // Settings that are per-session only and never stored.
+  const EPHEMERAL = { drums: ['on'], pads: ['keys'] };
+  // A detected tempo describes one song; only a tempo the user set is kept.
+  const keepBpm = () => MT.state.runtime.bpmSource === 'manual' || MT.state.runtime.bpmSource === 'tap';
   let saveTimer = null;
-  MT.saveSoon = () => {
+  const dirty = new Set();
+  MT.saveSoon = (section) => {
+    if (section) dirty.add(section);
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-      const data = MT.clone(MT.state);
-      delete data.drums.on;
-      delete data.runtime;
+    saveTimer = setTimeout(async () => {
+      const sections = [...dirty];
+      dirty.clear();
       try {
-        if (MT.hasChrome) chrome.storage.local.set({ [KEY]: data }).catch(() => {});
-        else localStorage.setItem(KEY, JSON.stringify(data));
+        let stored = {};
+        if (MT.hasChrome) stored = (await MT.api.storage.local.get(KEY))[KEY] || {};
+        else stored = JSON.parse(localStorage.getItem(KEY) || '{}');
+        // write only the sections this tab changed, so other tabs' changes survive
+        for (const sec of sections) {
+          const v = MT.clone(MT.state[sec]);
+          if (v && typeof v === 'object') for (const k of EPHEMERAL[sec] || []) delete v[k];
+          if (sec === 'drums' && !keepBpm()) { if (stored.drums && 'bpm' in stored.drums) v.bpm = stored.drums.bpm; else delete v.bpm; }
+          stored[sec] = v;
+        }
+        delete stored.runtime;
+        if (MT.hasChrome) await MT.api.storage.local.set({ [KEY]: stored });
+        else localStorage.setItem(KEY, JSON.stringify(stored));
       } catch { /* extension reloaded: context invalidated */ }
     }, 400);
   };
@@ -151,6 +181,7 @@
       MT.video = v;
       bindVideo(v);
       MT.emit('video', v, prev);
+      if (prev) MT.emit('track-change', v); // a different player: drop cues, loops, beat grid
     }
     return MT.video;
   };

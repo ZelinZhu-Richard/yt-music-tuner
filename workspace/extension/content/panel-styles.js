@@ -12,7 +12,8 @@
   MT.modules.panelStyles = true;
 
   // ---- theme definitions ------------------------------------------------------------
-  // fonts: [display, body, mono] Google family names (bundled, registered as "MT <name>")
+  // fonts: [display, body, mono] Google family names (bundled; registered under a
+  // random per-page prefix so pages can't spot them in document.fonts by name)
   // swatch: colours shown in the Settings picker
   const THEMES = [
     {
@@ -292,6 +293,8 @@
     },
   ];
 
+  const FONT_PREFIX = 'f' + Math.random().toString(36).slice(2, 8);
+  MT.fontFamily = (name) => `${FONT_PREFIX} ${name}`;
   MT.THEMES = THEMES;
   MT.DEFAULT_THEME = 'sticker';
   MT.themeById = (id) => THEMES.find((t) => t.id === id) || THEMES[0];
@@ -310,7 +313,7 @@
       const p = Promise.all((idx[fam] || []).map(async (f) => {
         const desc = { weight: f.weight, style: f.style };
         if (f.stretch) desc.stretch = f.stretch;
-        const face = new FontFace('MT ' + fam, `url("${MT.assetURL('fonts/' + f.file)}") format("woff2")`, desc);
+        const face = new FontFace(MT.fontFamily(fam), `url("${MT.assetURL('fonts/' + f.file)}") format("woff2")`, desc);
         await face.load();
         document.fonts.add(face);
       })).catch((e) => MT.warn('font failed', fam, e));
@@ -439,7 +442,7 @@ select { all: unset; background: var(--btn); border: var(--btn-bw) solid var(--b
 `;
 
   function themeCSS(th) {
-    const fam = (name, fb) => `'MT ${name}', ${fb}`;
+    const fam = (name, fb) => `'${MT.fontFamily(name)}', ${fb}`;
     const [d, b, m] = th.fonts;
     const vars = Object.entries(th.t).map(([k, v]) => `--${k}:${v};`).join('');
     const fonts = `--font-d:${fam(d, 'system-ui, sans-serif')};--font-b:${fam(b, 'system-ui, sans-serif')};--font-m:${fam(m, 'ui-monospace, monospace')};`;

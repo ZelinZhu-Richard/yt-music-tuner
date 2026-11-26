@@ -157,7 +157,7 @@
         v.playbackRate = startRate;
         v.preservesPitch = pp;
         eng.rateOverride = false;
-        eng.applyTune(true);
+        eng.applyTune();
       }
     };
     requestAnimationFrame(step);
@@ -182,9 +182,10 @@
     n.connect(bp); bp.connect(env); o.connect(og); og.connect(env); env.connect(out);
     n.start(t); o.start(t); n.stop(t + len); o.stop(t + len);
     const eng = E();
-    const duck = eng.chainGain.gain;
+    const duck = eng.duck.gain;
+    duck.cancelScheduledValues(t);
     duck.setTargetAtTime(0.15, t, 0.05);
-    duck.setTargetAtTime(MT.state.enabled ? 1 : 0, t + len, 0.03);
+    duck.setTargetAtTime(1, t + len, 0.03);
     const v = MT.video;
     if (v) {
       setTimeout(() => {
@@ -223,7 +224,9 @@
     return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
   };
   window.addEventListener('keydown', (e) => {
-    if (!MT.state.pads.keys || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    // Only real key presses, only while the panel is open, never while composing text.
+    if (!e.isTrusted || !MT.state.pads.keys || !(MT.panel && MT.panel.isOpen())) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.isComposing) return;
     const path = e.composedPath ? e.composedPath() : [e.target];
     if (path.some(isEditable)) return;
     const pad = PADS.find((p) => p.key === e.key.toLowerCase());

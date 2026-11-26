@@ -181,6 +181,26 @@
     return (n & 1) ? MT.state.drums.swing * len * 0.5 : 0;
   }
 
+  // Voices are scheduled ahead of time; route them through a per-run bus so a
+  // stop, seek or tempo change can silence everything still queued.
+  let voiceBus = null;
+  const uiTimers = new Set();
+  function bus() {
+    if (!voiceBus) { voiceBus = MT.engine.ctx.createGain(); voiceBus.connect(MT.engine.drumBus); }
+    return voiceBus;
+  }
+  function flushQueued() {
+    if (voiceBus) {
+      const old = voiceBus;
+      voiceBus = null;
+      const t = MT.engine.ctx.currentTime;
+      old.gain.setTargetAtTime(0, t, 0.005);
+      setTimeout(() => { try { old.disconnect(); } catch { /* ignore */ } }, 60);
+    }
+    for (const id of uiTimers) clearTimeout(id);
+    uiTimers.clear();
+  }
+
   function playStep(n, when) {
     const g = D.grid();
     const s = ((n % 16) + 16) % 16;
@@ -188,12 +208,13 @@
       const c = g[t.id][s];
       if (c === 'x' || c === 'o') {
         const vel = c === 'x' ? 1 : 0.45;
-        VOICES[t.id](MT.engine.ctx, MT.engine.drumBus, when, vel);
+        VOICES[t.id](MT.engine.ctx, bus(), when, vel);
         if (t.id === 'kick' && MT.state.drums.pump) pump(when);
       }
     }
     const delay = Math.max(0, (when - MT.engine.ctx.currentTime) * 1000);
-    setTimeout(() => MT.emit('drum-step', s), delay);
+    const id = setTimeout(() => { uiTimers.delete(id); MT.emit('drum-step', s); }, delay);
+    uiTimers.add(id);
   }
 
   function pump(t) {
@@ -235,7 +256,10 @@
     // song audio for media time m leaves the element now and is heard `lat` later
     const toCtx = (mt) => now + (mt - m) / rate + lat;
     const first = Math.ceil((m - anchor) / len - 1e-9);
-    if (jumped || lastStep == null || lastStep < first - 1 || lastStep > first + 64) lastStep = first - 1;
+    if (jumped || lastStep == null || lastStep < first - 1 || lastStep > first + 64) {
+      if (lastStep != null) flushQueued(); // seek or rebase: drop hits queued for the old position
+      lastStep = first - 1;
+    }
     const horizon = m + LOOKAHEAD * rate;
     for (let n = lastStep + 1; ; n++) {
       const mt = anchor + n * len + swingOffset(n, len);
@@ -281,6 +305,7 @@
     if (timer) clearInterval(timer);
     timer = null;
     D.running = false;
+    if (MT.engine.ready) flushQueued();
     if (MT.state.drums.on) MT.set('drums.on', false);
     if (MT.engine.ready) {
       const g = MT.engine.songGain.gain;

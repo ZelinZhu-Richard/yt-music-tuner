@@ -51,3 +51,16 @@ for (const [bpm, sr] of [[120, 44100], [128, 48000], [90, 44100], [174, 48000], 
 test('returns null for very short input', () => {
   assert.equal(detect(new Float32Array(1000), 44100), null);
 });
+
+// Detection runs on audio captured while the video plays at `rate`; the search
+// range is scaled the same way, so the song's own tempo comes back.
+for (const rate of [0.5, 0.75, 1.5, 2]) {
+  test(`detects a 120 BPM song played at ${rate}x`, () => {
+    const sr = 48000;
+    const heard = 120 * rate; // beats per real second
+    const x = drumLoop(heard, Math.max(8, 8 / rate), sr, 0.05);
+    const r = detect(x, sr, { min: 70 * rate, max: 180 * rate, center: 120 * rate });
+    assert.ok(r, 'no result');
+    assert.ok(Math.abs(r.bpm / rate - 120) < 0.3, `got ${(r.bpm / rate).toFixed(2)} at 1x`);
+  });
+}

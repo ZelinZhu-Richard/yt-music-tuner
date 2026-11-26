@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Music Tuner \u2013 Pitch, Speed, Karaoke & DJ",
   "short_name": "Music Tuner",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Transpose, change pitch and speed, remove vocals for karaoke, and add DJ effects, drums and sound pads to YouTube music videos.",
   "icons": {
     "16": "icons/icon16.png",
@@ -22,11 +22,8 @@
   },
   "permissions": [
     "storage",
-    "scripting"
-  ],
-  "host_permissions": [
-    "https://www.youtube.com/*",
-    "https://music.youtube.com/*"
+    "scripting",
+    "activeTab"
   ],
   "content_scripts": [
     {
@@ -54,12 +51,14 @@
     {
       "resources": [
         "worklets/mt-processors.js",
-        "fonts/*"
+        "fonts/*.woff2",
+        "fonts/fonts.json"
       ],
       "matches": [
         "https://www.youtube.com/*",
         "https://music.youtube.com/*"
-      ]
+      ],
+      "use_dynamic_url": true
     }
   ],
   "commands": {
