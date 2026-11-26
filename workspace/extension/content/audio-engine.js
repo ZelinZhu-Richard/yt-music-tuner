@@ -125,7 +125,7 @@
 
   // ---- media element -----------------------------------------------------------
   E.attach = (video) => {
-    if (!E.ready || !video) return;
+    if (!E.ready || !video || MT.retired) return;
     let src = sources.get(video);
     if (!src) {
       try {
@@ -177,7 +177,7 @@
   }
   function enforceRate() {
     const v = E.video;
-    if (!v || E.rateOverride) return;
+    if (MT.retired || !v || E.rateOverride) return; // a retired copy never takes the speed again
     if (!ownsRate()) return releaseRate();
     if (owned && owned.el !== v) releaseRate();
     if (!owned) owned = { el: v, rate: v.playbackRate, pp: v.preservesPitch };
@@ -188,14 +188,14 @@
   }
 
   function applyTune() {
-    if (!E.ready) return;
+    if (!E.ready || MT.retired) return;
     if (E.workletOK) E.pitch.port.postMessage({ ratio: E.pitchRatio() });
     enforceRate();
   }
   E.applyTune = applyTune;
 
   function applyKaraoke() {
-    if (!E.ready || !E.workletOK) return;
+    if (!E.ready || !E.workletOK || MT.retired) return;
     const k = MT.state.karaoke;
     E.vocal.port.postMessage({
       on: MT.state.enabled && k.on, vocal: k.vocal, strength: k.strength,
@@ -204,7 +204,7 @@
   }
 
   function applyFx() {
-    if (!E.ready) return;
+    if (!E.ready || MT.retired) return;
     const bpm = MT.tempo ? MT.tempo.effectiveBPM() : 120;
     E.fx.apply(MT.state.fx, bpm);
   }
@@ -231,7 +231,7 @@
   }
 
   function onStateChange(path) {
-    if (!E.ready) return;
+    if (!E.ready || MT.retired) return;
     const top = path.split('.')[0];
     if (path === 'enabled') applyPower();
     else if (top === 'tune') { applyTune(); applyFx(); }
