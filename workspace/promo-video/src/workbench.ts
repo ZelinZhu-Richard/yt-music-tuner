@@ -12,6 +12,7 @@ import { SHOTS, TOTAL } from './timing';
 import { C } from './tokens';
 import { SFX } from './audio/sfx';
 import { BgmAudio, DemoAudio } from './audio/Mix';
+import { useFonts } from './Fonts';
 import { HOOK_DEFAULTS } from './scenes/Hook';
 import { BRAND_DEFAULTS } from './scenes/Brand';
 import { OUTRO_DEFAULTS } from './scenes/Outro';
@@ -60,6 +61,16 @@ DemoAudioUnit.displayName = 'DemoTakeAudio';
 export const BgmUnit: FC = () => createElement(BgmAudio);
 BgmUnit.displayName = 'BgmSegments';
 
+// Main loads Funnel Display once for the whole film; imported units are mounted on their own, so each
+// one loads it too (otherwise the workbench renders a fallback font and parity fails).
+const withFonts = (C: FC<Record<string, unknown>>, name: string): FC<Record<string, unknown>> => {
+  const W: FC<Record<string, unknown>> = (props) => { useFonts(); return createElement(C, props); };
+  W.displayName = name;
+  return W;
+};
+const UNIT: Partial<Record<keyof typeof SHOTS, FC<Record<string, unknown>>>> = {};
+const unitOf = (id: keyof typeof SHOTS) => (UNIT[id] ??= withFonts(SCENES[id] as FC<Record<string, unknown>>, id));
+
 export const WORKBENCH = {
   name: 'Music Tuner promo',
   fps: 30,
@@ -74,7 +85,7 @@ export const WORKBENCH = {
       label: LABELS[id],
       from: SHOTS[id].from,
       duration: SHOTS[id].duration,
-      component: SCENES[id] as FC<Record<string, unknown>>,
+      component: unitOf(id),
       ...(d ? { props: { ...d }, schema: schemaOf(d) } : {}),
     };
   }),
