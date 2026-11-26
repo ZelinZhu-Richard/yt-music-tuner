@@ -75,6 +75,8 @@ npm run media
 
 These regenerate the icons, the bundled theme fonts (SIL OFL, from Google Fonts) and the harness test media.
 
+**Chrome Web Store package:** `npm run package` writes `dist/music-tuner-<version>.zip`. The store screenshots and promo tile are rendered from `dev/store/` with `dev/store/capture.sh`, which needs the workspace served on port 8765. Listing text, permission justifications and the privacy answers are in `store/LISTING.md`. The privacy policy is `PRIVACY.md` at the repository root.
+
 **Harness:** `dev/harness.html` runs the content scripts against a local test track, without YouTube. Serve `workspace/` and open `/dev/harness.html`, for example:
 
 ```bash

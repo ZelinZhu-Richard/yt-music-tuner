@@ -7,6 +7,7 @@
   "scripts": {
     "test": "node --test dev/tests/*.test.mjs",
     "icons": "node dev/make-icons.mjs",
-    "media": "node dev/make-test-tracks.mjs"
+    "media": "node dev/make-test-tracks.mjs",
+    "package": "node dev/package.mjs"
   }
 }

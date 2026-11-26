@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Music Tuner – store screenshot stage</title>
+<!-- 1280×800 composition for Chrome Web Store screenshots. Renders the real
+     panel (same content scripts as the harness) beside a headline.
+     ?shot=1..5 picks the scene. Captured by dev/store/capture.sh. -->
+<style>
+  html, body { margin: 0; width: 1280px; height: 800px; overflow: hidden; }
+  body { background: var(--bg); color: var(--ink); font-family: system-ui, sans-serif; }
+  .copy { position: absolute; left: 88px; top: 0; bottom: 0; width: 640px; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+  .kicker { font: 700 18px/1 var(--font); letter-spacing: .04em; opacity: .8; display: flex; align-items: center; gap: 12px; }
+  .kicker img { width: 40px; height: 40px; }
+  h1 { margin: 0; font: 800 76px/0.95 var(--font); letter-spacing: -0.035em; }
+  p { margin: 0; font: 500 24px/1.4 var(--font); max-width: 560px; opacity: .88; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; max-width: 600px; }
+  .chips span { font: 700 16px/1 var(--font); padding: 10px 16px; border-radius: 999px; background: var(--chip); color: var(--chip-ink); }
+</style>
+</head>
+<body>
+<div class="copy">
+  <div class="kicker"><img src="/extension/icons/icon128.png" alt="">Music Tuner</div>
+  <h1 id="h"></h1>
+  <p id="p"></p>
+  <div class="chips" id="chips"></div>
+</div>
+<script>
+  window.MT_ASSET_BASE = '/extension/';
+  localStorage.clear();
+</script>
+<script src="/extension/content/core.js"></script>
+<script src="/extension/content/effects.js"></script>
+<script src="/extension/content/audio-engine.js"></script>
+<script src="/extension/content/bpm.js"></script>
+<script src="/extension/content/drums.js"></script>
+<script src="/extension/content/pads.js"></script>
+<script src="/extension/content/loops.js"></script>
+<script src="/extension/content/presets.js"></script>
+<script src="/extension/content/panel-styles.js"></script>
+<script src="/extension/content/panel.js"></script>
+<script src="/extension/content/main.js"></script>
+<script>
+  const SHOTS = {
+    1: { theme: 'sticker', tab: 'tune', bg: '#0F6BDB', ink: '#ffffff', chip: '#ffffff', chipInk: '#0F6BDB',
+         h: 'Change the key and speed of any music video.',
+         p: 'Sing it higher, slow it down, or speed it up without changing the key. Works on YouTube and YouTube Music.',
+         chips: ['±12 semitones', '0.25× – 2.5×', 'Vinyl mode', 'Nightcore', 'Slowed + Reverb'],
+         state: { tune: { semitones: 3, speed: 1.25 } } },
+    2: { theme: 'candy', tab: 'karaoke', bg: '#f53fd6', ink: '#0a0a0a', chip: '#0a0a0a', chipInk: '#ffd249',
+         h: 'Karaoke in one click.',
+         p: 'Remove the lead vocal and keep the band, or hear only the voice. Then move the key to your range.',
+         chips: ['Remove vocals', 'Vocals only', 'Lyrics / captions'],
+         state: { karaoke: { on: true, vocal: 0 } } },
+    3: { theme: 'boombox', tab: 'beats', bg: '#6bc7f5', ink: '#111111', chip: '#111111', chipInk: '#ff8126',
+         h: 'Drums that lock to the beat.',
+         p: 'Music Tuner finds the song’s tempo and plays along: house, trap, boom bap, breakbeat and more, or your own pattern.',
+         chips: ['Auto BPM', '8 patterns', '16-step editor', 'Sidechain pump'],
+         state: { drums: { pattern: 'house', bpm: 124 } } },
+    4: { theme: 'afterhours', tab: 'pads', bg: '#0b0b0b', ink: '#9ae187', chip: '#ff9ad5', chipInk: '#000000',
+         h: 'DJ pads, effects and loops.',
+         p: 'Air horn, scratch, rewind and vinyl stop. Filter sweeps, echo and reverb. Beat loops and cue points.',
+         chips: ['8 sound pads', 'Filter + EQ', 'Echo + reverb', 'Beat loops'],
+         state: { pads: { volume: 0.85 } } },
+    5: { theme: 'sticker', tab: 'settings', bg: '#fff1b8', ink: '#111111', chip: '#111111', chipInk: '#fff1b8',
+         h: '15 styles. Pick your vibe.',
+         p: 'From sticker sheets to arcade cabinets. Everything runs in your browser: nothing is recorded, uploaded or tracked.',
+         chips: ['15 styles', 'No account', 'No tracking', 'Private by design'],
+         state: {} },
+  };
+  const shot = SHOTS[new URLSearchParams(location.search).get('shot') || '1'];
+  const root = document.documentElement.style;
+  root.setProperty('--bg', shot.bg); root.setProperty('--ink', shot.ink);
+  root.setProperty('--chip', shot.chip); root.setProperty('--chip-ink', shot.chipInk);
+  document.getElementById('h').textContent = shot.h;
+  document.getElementById('p').textContent = shot.p;
+  for (const c of shot.chips) { const s = document.createElement('span'); s.textContent = c; document.getElementById('chips').append(s); }
+  setTimeout(async () => {
+    const MT = window.MusicTuner;
+    MT.patch(shot.state);
+    MT.patch({ ui: { theme: shot.theme, tab: shot.tab, x: 1280 - 360 - 96, y: 32 } });
+    const th = MT.themeById(shot.theme);
+    await MT.loadFonts(th.fonts);
+    root.setProperty('--font', `'${MT.fontFamily(th.fonts[0])}', system-ui, sans-serif`);
+    MT.panel.show();
+    document.title = 'ready';
+  }, 300);
+</script>
+</body>
+</html>

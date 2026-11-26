@@ -380,7 +380,10 @@
 
   function settingsPage() {
     const cards = MT.THEMES.map((th) => {
-      const sw = el('span', { class: 'sw' }, th.swatch.map((c) => el('span', { style: { background: c } })));
+      // leave out a swatch that matches the card itself (it would be invisible)
+      const hex = (c) => { c = String(c).toLowerCase(); return /^#[0-9a-f]{3}$/.test(c) ? '#' + [...c.slice(1)].map((d) => d + d).join('') : c; };
+      const colours = th.swatch.filter((c) => hex(c) !== hex(th.t.bg));
+      const sw = el('span', { class: 'sw' }, colours.map((c) => el('span', { style: { background: c } })));
       const card = el('button', {
         class: 'theme', 'aria-label': 'Use the ' + th.name + ' theme',
         style: { background: th.t.bg, color: th.t.ink, 'font-family': `'${MT.fontFamily(th.fonts[0])}', system-ui, sans-serif` },

@@ -5,3 +5,6 @@ workspace/dev/media/
 # protected data never goes in the repo
 holdout/
 .claude/settings.local.json
+
+# store upload builds (npm run package)
+workspace/dist/
