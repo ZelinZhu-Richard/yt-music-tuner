@@ -1,5 +1,7 @@
-import { AbsoluteFill, Audio, Sequence, staticFile } from 'remotion';
-import { BGM_SEGMENTS, SHOTS } from './timing';
+import { AbsoluteFill, Sequence } from 'remotion';
+import { SHOTS } from './timing';
+import { BgmAudio, DemoAudio } from './audio/Mix';
+import { SfxTrack } from './audio/SfxTrack';
 import { useFonts } from './Fonts';
 import { C } from './tokens';
 import { Hook } from './scenes/Hook';
@@ -29,11 +31,9 @@ export const Main: React.FC<{ bgm: boolean }> = ({ bgm }) => {
           </Sequence>
         );
       })}
-      {bgm && BGM_SEGMENTS.map((s) => (
-        <Sequence key={s.id} name={'bgm-' + s.id} from={s.from} durationInFrames={s.duration}>
-          <Audio src={staticFile(s.src)} />
-        </Sequence>
-      ))}
+      <DemoAudio />
+      <SfxTrack />
+      {bgm ? <BgmAudio /> : null}
     </AbsoluteFill>
   );
 };

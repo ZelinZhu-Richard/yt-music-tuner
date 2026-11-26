@@ -3,7 +3,7 @@
 import { Audio, Sequence, interpolate, staticFile } from 'remotion';
 import MIX from '../mix.json';
 import { DEMO_CLIPS } from '../demo-edl';
-import { BGM_SEGMENTS, DEMO } from '../timing';
+import { BGM_LEAD_F, BGM_SEGMENTS, DEMO, OUTPUT_AUDIO_OFFSET_F } from '../timing';
 
 const db = (g: number) => Math.pow(10, g / 20);
 const XF = 4; // half of the 8-frame crossfade at a take seam
@@ -32,7 +32,8 @@ const fadeOut = (t: number) => Math.cos((Math.PI / 2) * Math.min(1, Math.max(0, 
 export const DEMO_AUDIO = DEMO_CLIPS.map((c, i) => {
   const first = i === 0, last = i === DEMO_CLIPS.length - 1;
   const len = c.to - c.from;
-  return { ...c, start: DEMO.from + c.from - XF, duration: len + 2 * XF, srcStart: c.srcFrom - XF, first, last };
+  // placed round(OUTPUT_AUDIO_OFFSET_F) = 1 f early: the capture's own A/V sync survives the render's AAC delay (0.28 f residual)
+  return { ...c, start: DEMO.from + c.from - XF - Math.round(OUTPUT_AUDIO_OFFSET_F), duration: len + 2 * XF, srcStart: c.srcFrom - XF, first, last };
 });
 
 export const DemoAudio: React.FC = () => (
@@ -65,10 +66,12 @@ const TRIM: Record<string, number> = { seg1: db(3.5), seg2: 1, seg3: db(0.3) };
 export const BgmAudio: React.FC = () => (
   <>
     {BGM_SEGMENTS.map((s) => (
-      <Sequence key={s.id} name={`bgm-${s.id}`} from={s.from} durationInFrames={s.duration}>
+      // BGM_LEAD_F early + the file's pre-roll: the beat is HEARD on its film frame after the render's AAC delay
+      <Sequence key={s.id} name={`bgm-${s.id}`} from={s.from - BGM_LEAD_F} durationInFrames={s.duration + BGM_LEAD_F}>
         <Audio
           src={staticFile(s.src)}
-          volume={(f) => {
+          volume={(f0) => {
+            const f = f0 - BGM_LEAD_F; // frames since the segment's film start
             const abs = s.from + f;
             if (s.id === 'seg1') {
               // duck out over the beat before the demo (the source's b64 drop lands on DEMO.from, unused)
@@ -81,7 +84,7 @@ export const BgmAudio: React.FC = () => (
             }
             // seg3: fade in across the splice, natural decay, 10 f fade at the very end
             const end = s.from + s.duration;
-            return BGM_GAIN * TRIM.seg3 * fadeIn(f / 8) * interpolate(abs, [end - 10, end], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+            return BGM_GAIN * TRIM.seg3 * fadeIn((f + BGM_LEAD_F) / (8 + BGM_LEAD_F)) * interpolate(abs, [end - 10, end], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
           }}
         />
       </Sequence>

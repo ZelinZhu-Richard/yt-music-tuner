@@ -1,11 +1,20 @@
 import { AbsoluteFill } from 'remotion';
-import { Paper } from '../Paper';
-import { FONT } from '../tokens';
+import { Desk } from '../demo/Desk';
+import { ButtonFocusTrack } from '../demo/ButtonFocus';
+import { Recipe } from '../demo/Recipe';
+import { NowPlaying } from '../demo/NowPlaying';
+import { PresetFX, BassRings, usePlayerPump } from '../demo/PresetFX';
+import { SeamTrack } from '../demo/Seams';
 
-// Placeholder: replaced by the real scene implementation.
-export const Presets: React.FC = () => (
-  <AbsoluteFill>
-    <Paper />
-    <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', fontFamily: FONT, fontWeight: 800, fontSize: 80 }}>presets</AbsoluteFill>
-  </AbsoluteFill>
-);
+export const Presets: React.FC = () => {
+  const pump = usePlayerPump();
+  return (
+    <AbsoluteFill>
+      <Desk shot="presets" playerFx={(a) => <PresetFX {...a} />} behindPlayer={<BassRings />} playerTransform={pump} />
+      <Recipe shot="presets" />
+      <NowPlaying shot="presets" />
+      <ButtonFocusTrack shot="presets" />
+      <SeamTrack shot="presets" />
+    </AbsoluteFill>
+  );
+};

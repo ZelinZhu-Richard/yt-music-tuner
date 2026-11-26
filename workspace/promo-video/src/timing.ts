@@ -8,8 +8,16 @@ export const FPS = 30;
 // Source analysis (analysis/beat_data.json). Never mix render offsets into these.
 export const SOURCE_BEAT0 = 0.03722840173523895;
 export const BEAT_INT = 0.4615494054741269; // 129.997 BPM
-// Output audio-track offset measured after render (sound-design §4.6). 0 until measured.
+// Visual beat grid offset. 0: the render's audio delay is compensated on the AUDIO side instead (below).
 export const OUTPUT_AUDIO_OFFSET_SEC = 0;
+// Output audio-track delay of this pipeline (sound-design §4.6), measured 2026-11-26 on the rendered mp4:
+// Remotion 4.0.484 + AAC 48 kHz + mp4. Keystroke probes and the BGM kick grid both read +1.28 f
+// (2048-sample encoder priming). All audio layers are placed this much earlier.
+export const OUTPUT_AUDIO_OFFSET_F = 1.28;
+// BGM segments are cut with a short pre-roll so the early placement is a whole number of frames
+// (3 f earlier = 1.28 f compensation + 1.72 f pre-roll) and the drop's kick attack is never trimmed.
+export const BGM_LEAD_F = 3;
+export const BGM_PREROLL_S = (BGM_LEAD_F - OUTPUT_AUDIO_OFFSET_F) / 30;
 
 /** Beat n of a BGM segment that starts (on a beat) at film frame `segFrom` → film frame. */
 export const segBeatF = (segFrom: number, n: number) => Math.round(segFrom + (n * BEAT_INT + OUTPUT_AUDIO_OFFSET_SEC) * FPS);

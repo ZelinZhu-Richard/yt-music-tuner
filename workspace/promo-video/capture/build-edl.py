@@ -15,7 +15,10 @@ clicks = []
 for c in d['clicks']:
     fv = sync[(c['take'], c['label'])]
     b = c['bbox']
-    clicks.append(dict(take=c['take'], label=c['label'], f=fv, f2=(fv + round((c['t2'] - c['t']) * F)) if c.get('t2') else None,
+    # Double click: the capture shows only one visible change (both presses repaint on the same frame), so the
+    # pair ENDS on the visible frame: first press = fv - gap, second press = fv.
+    gap = round((c['t2'] - c['t']) * F) if c.get('t2') else 0
+    clicks.append(dict(take=c['take'], label=c['label'], f=fv - gap, f2=fv if c.get('t2') else None,
                        twice=c.get('twice', False), focus=c.get('focus', 'full'),
                        bbox=dict(x=round(b['x'] * S, 1), y=round(b['y'] * S, 1), w=round(b['w'] * S, 1), h=round(b['h'] * S, 1)),
                        state=c['stateAfter'], song=round(c['song'], 3)))

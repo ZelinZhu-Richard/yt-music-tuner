@@ -3,19 +3,19 @@
  "pieces": [
   {
    "take": "A",
-   "from": 41,
-   "to": 113,
-   "lufs": -23.0,
+   "from": 37,
+   "to": 109,
+   "lufs": -23.8,
    "tp": -9.8,
    "gainDb": 6
   },
   {
    "take": "A",
-   "from": 113,
+   "from": 109,
    "to": 229,
-   "lufs": -18.0,
+   "lufs": -18.1,
    "tp": -7.2,
-   "gainDb": 2.0
+   "gainDb": 2.1
   },
   {
    "take": "A",
@@ -92,8 +92,8 @@
  ],
  "bgm": {
   "bgm-seg1": {
-   "lufs": -12.9,
-   "tp": 0.4,
+   "lufs": -12.8,
+   "tp": 0.2,
    "gainDb": -6.4
   },
   "bgm-seg2": {

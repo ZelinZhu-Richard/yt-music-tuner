@@ -6,8 +6,8 @@ export const CLICKS: Click[] = [
  {
   "take": "A",
   "label": "+1",
-  "f": 113,
-  "f2": 117,
+  "f": 109,
+  "f2": 113,
   "twice": true,
   "focus": "full",
   "bbox": {
@@ -70,7 +70,7 @@ export const CLICKS: Click[] = [
    }
   },
   "song": 34.77,
-  "demoF": 188,
+  "demoF": 192,
   "demoF2": null
  },
  {
@@ -105,7 +105,7 @@ export const CLICKS: Click[] = [
    }
   },
   "song": 31.359,
-  "demoF": 281,
+  "demoF": 285,
   "demoF2": null
  },
  {
@@ -140,7 +140,7 @@ export const CLICKS: Click[] = [
    }
   },
   "song": 35.995,
-  "demoF": 394,
+  "demoF": 398,
   "demoF2": null
  },
  {
@@ -175,7 +175,7 @@ export const CLICKS: Click[] = [
    }
   },
   "song": 54.261,
-  "demoF": 484,
+  "demoF": 488,
   "demoF2": null
  },
  {
@@ -210,7 +210,7 @@ export const CLICKS: Click[] = [
    }
   },
   "song": 57.886,
-  "demoF": 602,
+  "demoF": 606,
   "demoF2": null
  },
  {
@@ -245,7 +245,7 @@ export const CLICKS: Click[] = [
    }
   },
   "song": 32.893,
-  "demoF": 710,
+  "demoF": 714,
   "demoF2": null
  },
  {
@@ -280,7 +280,7 @@ export const CLICKS: Click[] = [
    }
   },
   "song": 33.8,
-  "demoF": 740,
+  "demoF": 744,
   "demoF2": null
  }
 ];

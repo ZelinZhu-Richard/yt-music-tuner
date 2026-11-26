@@ -1,11 +1,18 @@
 import { AbsoluteFill } from 'remotion';
-import { Paper } from '../Paper';
-import { FONT } from '../tokens';
+import { Desk } from '../demo/Desk';
+import { ButtonFocusTrack } from '../demo/ButtonFocus';
+import { Recipe } from '../demo/Recipe';
+import { CaptionTrack } from '../demo/DemoCaption';
+import { KaraokeMeter } from '../demo/KaraokeMeter';
+import { SeamTrack } from '../demo/Seams';
 
-// Placeholder: replaced by the real scene implementation.
 export const Karaoke: React.FC = () => (
   <AbsoluteFill>
-    <Paper />
-    <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', fontFamily: FONT, fontWeight: 800, fontSize: 80 }}>karaoke</AbsoluteFill>
+    <Desk shot="karaoke" />
+    <Recipe shot="karaoke" />
+    <KaraokeMeter shot="karaoke" />
+    <CaptionTrack shot="karaoke" />
+    <ButtonFocusTrack shot="karaoke" />
+    <SeamTrack shot="karaoke" />
   </AbsoluteFill>
 );

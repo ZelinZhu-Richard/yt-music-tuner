@@ -3,11 +3,9 @@
 // beat helpers and click frames — never bare absolute frames.
 import { CLICKS } from '../capture-data';
 import { DEMO_CLIPS } from '../demo-edl';
-import { DEMO, SHOTS, SLAMS, local } from '../timing';
+import { DEMO, OUTPUT_AUDIO_OFFSET_F, SHOTS, SLAMS, local } from '../timing';
 import { hookKeyEvents } from '../scenes/Hook';
 
-// Output-track offset of this render pipeline, in frames (measured after render; 0 until measured).
-export const OUTPUT_AUDIO_OFFSET_F = 0;
 
 // Energy-peak lag of each file in seconds (public/audio/sfx/audio-manifest.json, 10 ms RMS peak).
 const PEAK_S: Record<string, number> = {
@@ -66,6 +64,10 @@ const cues: SfxCue[] = [];
   const B = SHOTS.s1_brand.from;
   [10, 12, 14, 16].forEach((f, i) => cues.push(cue(`brand-tap-${i}`, B + f, i % 2 ? 'fs-570754.mp3' : 'fs-67040.mp3', 0.22 - i * 0.03, { durationInFrames: 10 })));
 }
+
+// ---- establish: player card slaps down on beat 2, panel sticker lands on beat 3 (Establish.tsx)
+cues.push(cue('establish-player-slap', SHOTS.s2_establish.from + local.establish(2), 'fs-67040.mp3', 0.3));
+cues.push(cue('establish-panel-land', SHOTS.s2_establish.from + local.establish(3), 'fs-733264.mp3', 0.2));
 
 // ---- hand-off into the demo: riser peaks on the first demo frame
 cues.push(cue('riser-into-demo', DEMO.from, 'fs-685256.mp3', 0.35));
