@@ -1,0 +1,7 @@
+node_modules/
+out/
+public/capture/
+capture/raw/
+capture/profile/
+.remotion/
+public/audio/bgm/
